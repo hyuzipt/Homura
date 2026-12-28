@@ -14,6 +14,7 @@ function _(s, ...v) {
   return fill((d && d[k]) || k, v);
 }
 const num = n => n.toLocaleString("en-US");
+const shortNum = n => (n < 1000 ? num(n) : n < 999500 ? Math.round(n / 1000) + "k" : (n / 1e6).toFixed(1) + "M");
 const _n = (n, one, many, ...v) => (lang() === "en" && n === 1 ? fill(one, [num(n), ...v]) : _(many, num(n), ...v));
 const dFull = t => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" });
 const dShort = t => new Date(t).toLocaleDateString(loc(), { day: "numeric", month: "short" });

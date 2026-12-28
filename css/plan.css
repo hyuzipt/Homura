@@ -112,6 +112,7 @@ body.sealed .add:not(.on){opacity:.55}
 .ptot .big{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .ptot .late{color:var(--bad)}
 .ordl{display:flex;align-items:center;gap:10px;margin-top:24px;font-size:14.5px;font-weight:700}
+.ordh{margin-top:8px;font-size:14px;color:var(--soft)}
 .ordl select{flex:1;min-width:0;height:38px;padding:0 8px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--paper);font-weight:500}
 .plist{list-style:none;margin:10px 0 0;padding:0}
 .pi{display:grid;grid-template-columns:26px minmax(0,1fr) 40px;gap:6px;align-items:start;padding:9px 0;border-top:1px solid var(--line);background:var(--panel)}

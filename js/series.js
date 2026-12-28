@@ -4,22 +4,26 @@ const SER=["PREQUEL","SEQUEL","PARENT","SIDE_STORY"];
 let enrichP=null,enrichAgain=false,enrichT=0;
 const pendingPlace=new Set();
 function queueEnrich(){clearTimeout(enrichT);enrichT=setTimeout(enrich,700)}
+let enrichTries=0;
+const bare=i=>i.cty===undefined||i.nb===undefined||i.pop===undefined||i.tn===undefined;
+const everyItem=()=>S.lists.flatMap(l=>l.items);
+const noPop=()=>items().filter(i=>i.pop===undefined).length;
 async function enrich(){
   if(enrichP){enrichAgain=true;return enrichP}
+  clearTimeout(enrichT);
   enrichP=(async()=>{
-    const all=S.lists.flatMap(l=>l.items),need=[...new Set(all.filter(i=>i.cty===undefined||i.nb===undefined||i.pop===undefined||i.tn===undefined).map(i=>i.id))];
-    if(need.length){
-      try{
-        for(let k=0;k<need.length;k+=50){
-          const d=await gql(QI,{ids:need.slice(k,k+50)},{pri:3});
-          ((d.Page&&d.Page.media)||[]).forEach(m=>{
-            const f=mk(m),sdt=m.startDate||{},sd=(sdt.year||0)*10000+(sdt.month||0)*100+(sdt.day||0);
-            const nb=((m.relations&&m.relations.edges)||[]).filter(e=>e&&e.node&&SER.includes(e.relationType)).map(e=>e.node.type+e.node.id).slice(0,24);
-            all.forEach(i=>{if(i.id===f.id&&i.type===f.type)Object.assign(i,{fmt:f.fmt,eps:f.eps,dur:f.dur,ch:f.ch,vol:f.vol,genres:f.genres,cty:f.cty,cover:i.cover||f.cover,color:i.color||f.color,pop:f.pop||0,te:f.te,tr:f.tr,tn:f.tn,title:f.title,nb,...(sd?{sd}:{})})});
-          });
-        }
-      }catch(e){}
-    }
+    const need=[...new Set(everyItem().filter(bare).map(i=>i.id))];
+    try{
+      for(let k=0;k<need.length;k+=50){
+        const d=await gql(QI,{ids:need.slice(k,k+50)},{pri:1}),all=everyItem();
+        ((d.Page&&d.Page.media)||[]).forEach(m=>{
+          const f=mk(m),sdt=m.startDate||{},sd=(sdt.year||0)*10000+(sdt.month||0)*100+(sdt.day||0);
+          const nb=((m.relations&&m.relations.edges)||[]).filter(e=>e&&e.node&&SER.includes(e.relationType)).map(e=>e.node.type+e.node.id).slice(0,24);
+          all.forEach(i=>{if(i.id===f.id&&i.type===f.type)Object.assign(i,{fmt:f.fmt,eps:f.eps,dur:f.dur,ch:f.ch,vol:f.vol,genres:f.genres,cty:f.cty,cover:i.cover||f.cover,color:i.color||f.color,pop:f.pop||0,te:f.te,tr:f.tr,tn:f.tn,title:f.title,nb,...(sd?{sd}:{}),...(f.isAdult?{isAdult:true}:{})})});
+        });
+      }
+      enrichTries=0;
+    }catch(e){enrichT=setTimeout(enrich,Math.min(300,20*2**enrichTries++)*1000)}
     const ready=new Set();
     [...pendingPlace].forEach(k=>{const it=items().find(i=>key(i)===k);if(!it){pendingPlace.delete(k);return}if(it.nb!==undefined){ready.add(k);pendingPlace.delete(k)}});
     const moved=placePending(ready);
@@ -74,7 +78,7 @@ function applyOrder(L=cur()){
 function setOrder(mode){
   if(!ORDERS[mode]||mode===S.order)return;
   const L=cur(),before=L.items.slice(),prev=S.order;
-  S.order=mode;applyOrder(L);save();afterChange();
+  S.order=mode;applyOrder(L);save();afterChange();if(mode==="popular"&&noPop())enrich();
   toast(_`List order: ${_(ORDERS[mode])}.`,{action:_`Undo`,fn:()=>{S.order=prev;if(!L.sealed)L.items=before;lastKeys=new Set(L.items.map(key));save();afterChange();if($("#ordm"))openSettings(false)}});
 }
 function moveItem(from,to){
