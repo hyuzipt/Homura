@@ -10,7 +10,8 @@ const QM = `query($s:String,$t:MediaType,$f:[MediaFormat],$sort:[MediaSort],$g:S
 const QS = `query($t:MediaType,$f:[MediaFormat],$g:String,$p:Int){Page(page:$p,perPage:40){pageInfo{hasNextPage} media(type:$t,format_in:$f,genre:$g,sort:[POPULARITY_DESC],isAdult:false,averageScore_greater:65,${NOTOUT}){${MF} relations{edges{relationType node{id type}}}}}}`;
 const QR = `query($id:Int,$p:Int){Media(id:$id){id recommendations(page:$p,perPage:25,sort:[RATING_DESC]){pageInfo{hasNextPage} nodes{mediaRecommendation{${MF}}}}}}`;
 const QU = `query($u:String,$t:MediaType){MediaListCollection(userName:$u,type:$t,status_in:[PLANNING,PAUSED,DROPPED]){lists{entries{status updatedAt progress media{${MF}}}}}}`;
-const QX = `query($u:String,$t:MediaType,$c:Int){MediaListCollection(userName:$u,type:$t,chunk:$c,perChunk:500){hasNextChunk lists{entries{mediaId status progress progressVolumes updatedAt completedAt{year month day}}}}}`;
+const QC = `query($u:String,$t:MediaType){MediaListCollection(userName:$u,type:$t,status_in:[COMPLETED,REPEATING]){lists{entries{score(format:POINT_100) repeat updatedAt completedAt{year} media{${MF}}}}}}`;
+const QX = `query($u:String,$t:MediaType,$c:Int){MediaListCollection(userName:$u,type:$t,chunk:$c,perChunk:500){hasNextChunk lists{entries{mediaId status progress progressVolumes repeat updatedAt completedAt{year month day}}}}}`;
 const QI = `query($ids:[Int]){Page(perPage:50){media(id_in:$ids){${MF} startDate{year month day} relations{edges{relationType node{id type}}}}}}`;
 const QD = `query($id:Int){Media(id:$id){id description(asHtml:false) startDate{year} title{native} studios(isMain:true){nodes{name}} staff(perPage:3,sort:[RELEVANCE]){edges{role node{name{full}}}} relations{edges{relationType node{${MF}}}}}}`;
 const QUSER = `query($u:String){User(name:$u){id name avatar{medium}}}`;
@@ -142,7 +143,7 @@ function statusMap(t) {
         const k = t + e.mediaId, f = e.completedAt || {};
         m.set(k, e.status);
         if (e.progress > 0 || e.progressVolumes > 0) pr.set(k, { p: e.progress || 0, v: e.progressVolumes || 0 });
-        inf.set(k, { st: e.status, u: e.updatedAt || 0, c: f.year ? new Date(f.year, (f.month || 1) - 1, f.day || 1).getTime() : 0 });
+        inf.set(k, { st: e.status, u: e.updatedAt || 0, r: e.repeat || 0, c: f.year ? new Date(f.year, (f.month || 1) - 1, f.day || 1).getTime() : 0 });
       }));
       if (!d.hasNextChunk) break;
     }

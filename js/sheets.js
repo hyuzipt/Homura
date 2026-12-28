@@ -16,9 +16,10 @@ const seg = (id, attr, opts, cur) => `<div class="seg" id="${id}" role="group">$
 function onSeg(id, fn) { $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(Object.values(b.dataset)[0]); }); }
 
 const plain = h => { const d = new DOMParser().parseFromString(String(h || "").replace(/<br\s*\/?>/gi, "\n"), "text/html"); return (d.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim(); };
+const rwBtn = it => (it.rw ? (kind(it) === "a" ? _`Don't count as a rewatch` : _`Don't count as a reread`) : kind(it) === "a" ? _`Make it a rewatch` : _`Make it a reread`);
 function detailActions(m) {
   const k = esc(key(m)), on = inList(key(m)) > -1 && !sealed();
-  return `<button type="button" class="btn wide" data-add="${k}"></button>${on ? `<button type="button" class="btn" data-time="${k}">${ic("clock")}${_`Adjust time`}</button>` : ""}<a class="lk" href="${esc(m.url)}" target="_blank" rel="noopener">${_`Open on AniList`}</a>`;
+  return `<button type="button" class="btn wide" data-add="${k}"></button>${on && (seenBefore(key(m)) || items()[inList(key(m))].rw) ? `<button type="button" class="btn" data-rw="${k}">${ic("refresh")}${rwBtn(items()[inList(key(m))])}</button>` : ""}${on ? `<button type="button" class="btn" data-time="${k}">${ic("clock")}${_`Adjust time`}</button>` : ""}<a class="lk" href="${esc(m.url)}" target="_blank" rel="noopener">${_`Open on AniList`}</a>`;
 }
 function refreshDetail() { const a = $("#sheet #dact"); if (!a || !dlg.open) return; const m = find(a.dataset.k); if (!m) return; a.innerHTML = detailActions(m); syncAdd(a); }
 function openDetails(k) {
@@ -55,8 +56,8 @@ function renderRelations(m, edges) {
   const addable = series.filter(k => inList(k) < 0);
   box.innerHTML = `<div class="relh"><h3>${_`Prequels, sequels and more`}</h3>${addable.length > 1 && !sealed() ? `<button type="button" class="btn sm" data-addall="${esc(series.join(","))}">${_`Add the whole series (${addable.length})`}</button>` : ""}</div><div class="rel">${rows.map(({ rel, raw, it }) => {
     const k = esc(key(it));
-    const end = !okMedia(raw) ? `<span class="na">${raw.status === "NOT_YET_RELEASED" ? _`Not out yet` : _`Still releasing`}</span>` : alDone.has(key(it)) ? `<span class="na">${_`Completed`}</span>` : `<button type="button" class="add" data-add="${k}"></button>`;
-    return `<div class="ri"><button type="button" class="th" data-open="${k}" tabindex="-1" aria-hidden="true"${tint(it)}>${coverImg(it)}</button><div><button type="button" class="rt" data-open="${k}">${esc(it.title)}</button><small>${esc([_(REL[rel]), left(it), okMedia(raw) && mins(it) ? hm(mins(it)) : ""].filter(Boolean).join(_(", ")))}</small></div>${end}</div>`;
+    const end = !okMedia(raw) ? `<span class="na">${raw.status === "NOT_YET_RELEASED" ? _`Not out yet` : _`Still releasing`}</span>` : `<button type="button" class="add" data-add="${k}"></button>`;
+    return `<div class="ri"><button type="button" class="th" data-open="${k}" tabindex="-1" aria-hidden="true"${tint(it)}>${coverImg(it)}</button><div><button type="button" class="rt" data-open="${k}">${esc(it.title)}</button><small>${esc([_(REL[rel]), left(it), okMedia(raw) && mins(it) ? hm(mins(it)) : "", alDone.has(key(it)) ? _`Completed` : ""].filter(Boolean).join(_(", ")))}</small></div>${end}</div>`;
   }).join("")}</div>`;
   syncAdd(box);
 }

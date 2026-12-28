@@ -2,7 +2,7 @@
 
 const tryImg = u => new Promise(r => { const i = new Image(), t = setTimeout(() => { i.src = ""; r(null); }, 10000); i.crossOrigin = "anonymous"; i.decoding = "async"; i.onload = () => { clearTimeout(t); r(i.naturalWidth ? i : null); }; i.onerror = () => { clearTimeout(t); r(null); }; i.src = u; });
 const imgCache = new Map();
-const bigCover = u => u.replace(/\/cover\/(?:small|medium|large)\//, "/cover/extraLarge/");
+const bigCover = u => u.replace(/\/cover\/(?:small|medium)\//, "/cover/large/");
 const loadImg = u => {
   if (!imgCache.has(u)) imgCache.set(u, (async () => (await tryImg(u + (u.includes("?") ? "&" : "?") + "cors=1")) || (await tryImg("https://images.weserv.nl/?url=" + encodeURIComponent(u.replace(/^https?:\/\//, "")))))().then(im => { if (!im) imgCache.delete(u); return im; }));
   return imgCache.get(u);
@@ -32,7 +32,9 @@ function lenLong(m) {
   const ch = m.ch ? _n(m.ch, "{0} chapter", "{0} chapters") : "", vol = m.vol ? _n(m.vol, "{0} volume", "{0} volumes") : "", b = k === "n" ? vol || ch : ch || vol;
   return b ? pre + b : _(raw);
 }
-const metaText = (c, m, w) => { const x = mins(m), t = x ? _(", ") + hm(x) : ""; return fitFirst(c, [lenLong(m) + t, lenTxt(m) + t, lenTxt(m) || lenLong(m)].filter(Boolean), w); };
+const metaText = (c, m, w) => { const x = mins(m), t = x ? _(", ") + hm(x) : "", rw = m.rw && (kind(m) === "a" ? _`Rewatch` : _`Reread`) + _(", ");
+  if (rw) return fitFirst(c, [rw + lenLong(m) + t, rw + lenTxt(m) + t, rw + (lenTxt(m) || lenLong(m))], w);
+  return fitFirst(c, [lenLong(m) + t, lenTxt(m) + t, lenTxt(m) || lenLong(m)].filter(Boolean), w); };
 function paintCover(c, m, im, x, y, w, h, { dim = 0, grey = false, wash = "#fff" } = {}) {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.fillStyle = m.color || "#c9cdd4"; c.fillRect(x, y, w, h);

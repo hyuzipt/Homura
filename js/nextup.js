@@ -26,7 +26,7 @@ const nuTab=i=>kind(i)==="a"?"a":"m";
 const nuPl=(n,w)=>_n(n,`{0} ${w}`,`{0} ${w}s`);
 
 function nuShow(i){
-  const k=key(i),a=kind(i)==="a",inf=alInfo.get(k),ap=alProg.get(k),o=NU().ov[k];
+  const k=key(i),a=kind(i)==="a",inf=alInfo.get(k),ap=liveProg(i),o=NU().ov[k];
   const byVol=!a&&!i.ch&&!!i.vol,unitW=a?(i.fmt==="MOVIE"&&(i.eps||1)===1?"film":"episode"):byVol?"volume":"chapter";
   const total=a?(i.eps||(i.fmt==="MOVIE"?1:0)):byVol?i.vol:(i.ch||0);
   const alP=ap?(byVol?ap.v||0:ap.p||0):0;
@@ -35,7 +35,7 @@ function nuShow(i){
   const since=[inf&&inf.u?(Date.now()/1000-inf.u)/86400:1e9,o&&o.t?(Date.now()-o.t)/NU_DAY:1e9];
   const col=/^#[0-9a-f]{6}$/i.test(i.color||"")?i.color:"#e6007e";
   return{i,k,a,unitW,total,p,alP,per,unk:!total,title:i.title,img:i.cover||"",big:i.cover?bigCover(i.cover):"",color:col,ink:nuInk(col),
-    rewatch:!!inf&&inf.st==="REPEATING",idle:Math.max(0,Math.min(...since)),avg:i.score||0,fin:!!total&&p>=total,sd:i.sd||99999999};
+    rewatch:!!i.rw||(!!inf&&inf.st==="REPEATING"),idle:Math.max(0,Math.min(...since)),avg:i.score||0,fin:!!total&&p>=total,sd:i.sd||99999999};
 }
 function nuInk(c){const l=[1,3,5].map(j=>{let v=parseInt(c.slice(j,j+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),y=.2126*l[0]+.7152*l[1]+.0722*l[2];return 1.05/(y+.05)>=(y+.05)/.05?"#ffffff":"#000000"}
 const nuLeft=s=>Math.max(0,s.total-s.p);
@@ -116,11 +116,12 @@ function nuWhy(s){
 function nuReel(s){
   if(s.unk)return "";
   const n=s.total,r=nuLeft(s);let h;
-  if(n<=80){h=`<div class="ticks" aria-hidden="true">`;for(let j=1;j<=n;j++)h+=`<i class="${j<=s.p?"d":j===s.p+1?"c":""}"></i>`;h+="</div>"}
+  if(n===1)h="";
+  else if(n<=80){h=`<div class="ticks" aria-hidden="true">`;for(let j=1;j<=n;j++)h+=`<i class="${j<=s.p?"d":j===s.p+1?"c":""}"></i>`;h+="</div>"}
   else h=`<div class="solid" aria-hidden="true"><i style="width:${s.p/n*100}%"></i></div>`;
   return `<div class="nureel">${h}<p>${s.a?_`${num(s.p)} watched, ${num(r)} to go, about ${hm(r*s.per)}`:_`${num(s.p)} read, ${num(r)} to go, about ${hm(r*s.per)}`}</p></div>`;
 }
-const nuBox=s=>`<div class="nubox" aria-hidden="true"><div class="body"><div class="side"><span>${esc(s.title)}</span></div>${s.big?`<img src="${esc(s.big)}" alt="">`:`<div class="noart"></div>`}</div></div>`;
+const nuBox=s=>`<div class="nubox" aria-hidden="true"><div class="body"><div class="side"><span>${esc(s.title)}</span></div>${s.big?`<img src="${esc(s.big)}" data-small="${esc(s.img)}" alt="">`:`<div class="noart"></div>`}</div></div>`;
 const nuPanelOf=(s,name,ep,why,acts,reel="")=>`<section class="nuhero" style="--show:${s.color};--on:${s.ink}"><div class="in">${nuBox(s)}<div><h2 class="name">${esc(name)}</h2><p class="ep">${esc(ep)}</p><p class="why">${esc(why)}</p><div class="nuacts">${acts}</div></div></div>${reel}</section>`;
 function nuHeroHTML(s,q){
   const pinned=NU().pin[nuKind]===s.k,mark={film:_`I watched it`,episode:_`I watched episode ${s.p+1}`,chapter:_`I read chapter ${s.p+1}`,volume:_`I read volume ${s.p+1}`}[s.unitW];

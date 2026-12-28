@@ -45,7 +45,7 @@ function renderHello() {
     if (T.drop && done < n) more += " " + _n(T.drop, "{0} of those was dropped.", "{0} of those were dropped.");
   }
   const cands = watchNext(), pick = cands.length ? cands[nextIdx % cands.length] : null, fact = funFact(its, T);
-  const recent = its.map(m => ({ m, c: (alInfo.get(key(m)) || {}).c || 0 })).filter(x => x.c && alDone.has(key(x.m))).sort((a, b) => b.c - a.c).slice(0, 3);
+  const recent = its.map(m => ({ m, c: (alInfo.get(key(m)) || {}).c || 0 })).filter(x => x.c && !x.m.rw && alDone.has(key(x.m))).sort((a, b) => b.c - a.c).slice(0, 3);
   const warn = S.user && alErr ? `<div class="hwarn" role="alert"><p><b>${ok ? _`AniList isn't answering, so this is your progress from ${dStamp(alAt)}.` : _`Couldn't load your progress from AniList.`}</b> ${esc(alErr.msg)} <span class="alcd"></span></p><button type="button" class="lk" data-act="al-retry">${_`Try again now`}</button></div>` : "";
   el.innerHTML = `${warn}<div class="hmain">
     <div class="hsay"><h2>${esc(say)}</h2><p>${esc(more)}</p>

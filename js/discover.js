@@ -12,7 +12,7 @@ function syncAdd(root = document) {
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
     if (b.classList.contains("wide")) {
       const out = on || !m || !m.status || okMedia(m); b.disabled = !out;
-      b.innerHTML = !out ? _`Still releasing, so it can't be added` : sl ? ic("lock") + _`This list is locked` : on ? ic("x") + _`Remove from your list` : ic("plus") + _`Add to your list`;
+      b.innerHTML = !out ? _`Still releasing, so it can't be added` : sl ? ic("lock") + _`This list is locked` : on ? ic("x") + _`Remove from your list` : ic("plus") + (!seenBefore(k) ? _`Add to your list` : kind(m) === "a" ? _`Add as a rewatch` : _`Add as a reread`);
       b.classList.toggle("primary", out && !on && !sl);
     } else {
       b.innerHTML = ic(on ? "check" : sl ? "lock" : "plus");
@@ -81,7 +81,7 @@ function renderDiscover() {
   const again = (id, txt, hide) => `<button type="button" class="lk" data-refresh="${id}"${hide ? " hidden" : ""}>${txt}</button>`;
   let h = rowHTML("fy", _`Picked for you`, "", again("fy", _`New picks`));
   h += rowHTML("bc", _`Because you added a title`, "", again("bc", _`Another title`, true));
-  if (S.user) h += rowHTML("pl", _`Waiting in your Planning list`) + rowHTML("pa", _`Paused, ready to pick back up`) + rowHTML("dr", _`Dropped, worth another try`);
+  if (S.user) h += rowHTML("pl", _`Waiting in your Planning list`) + rowHTML("pa", _`Paused, ready to pick back up`) + rowHTML("dr", _`Dropped, worth another try`) + rowHTML("rw", mode === "ANIME" ? _`Finished, worth a rewatch` : _`Finished, worth a reread`);
   else h += `<section class="row connect"><div><h2>${_`Bring your AniList`}</h2><p>${_`See what's sitting in your Planning, Paused and Dropped lists, hide everything you've finished, and count the episodes you've already watched.`}</p></div><button type="button" class="btn" data-act="user">${_`Connect AniList`}</button></section>`;
   const std = r => rowHTML(r.id, _(r.title), r.sub ? _(r.sub[mode]) : "");
   h += STD.slice(0, 3).map(std).join("");
@@ -92,7 +92,7 @@ function renderDiscover() {
   Object.keys(LOAD).forEach(k => delete LOAD[k]); Object.keys(RS).forEach(k => delete RS[k]);
   LOAD.fy = () => loadFY(tok, mode);
   LOAD.bc = () => loadBC(tok, mode);
-  if (S.user) { const f = () => loadUser(tok, mode); LOAD.pl = LOAD.pa = LOAD.dr = f; }
+  if (S.user) { const f = () => loadUser(tok, mode); LOAD.pl = LOAD.pa = LOAD.dr = f; LOAD.rw = () => loadRW(tok, mode); }
   STD.forEach(r => LOAD[r.id] = () => pagedRow(r.id, tok, stdFetch(mode, r.v(mode)), doneMsg()));
   LOAD.gx = () => loadGenre(tok, mode);
   $$("[data-row]").forEach(e => rowSeen.observe(e));
@@ -118,6 +118,22 @@ async function loadUser(tok, mode) {
     fillShelf("pa", pick("PAUSED", oldest, at), _`Nothing paused.`);
     fillShelf("dr", pick("DROPPED", (a, b) => (b.it.score || 0) - (a.it.score || 0), at), _`Nothing dropped.`);
   } catch (e) { if (tok === homeTok) { const msg = userErr(e); ids.forEach(id => setShelf(id, errHTML(msg, id), true)); } }
+}
+async function loadRW(tok, mode) {
+  const M = MODES[mode], sub = $("#sub-rw"); setShelf("rw", skel(8));
+  try {
+    const d = await gql(QC, { u: S.user, t: M.t }, { ttl: HOUR, pri: 5 }); if (tok !== homeTok) return;
+    const seen = new Set(), all = [];
+    ((d.MediaListCollection && d.MediaListCollection.lists) || []).forEach(l => (l.entries || []).forEach(e => {
+      if (!okMedia(e.media)) return;
+      const it = mk(e.media), k = key(it); if (seen.has(k) || modeOf(it) !== mode) return; seen.add(k);
+      const y = e.completedAt && e.completedAt.year;
+      all.push({ ...it, note: [e.score ? _`You gave it ${+(e.score / 10).toFixed(1)}` : "", y ? _`finished in ${y}` : ""].filter(Boolean).join(_(", ")), _s: e.score || 0, _u: e.updatedAt || 0 });
+    }));
+    all.sort((a, b) => b._s - a._s || b._u - a._u);
+    if (sub) sub.textContent = all.length > 60 ? _`Your 60 highest rated. Search to find the rest.` : all.length ? _`Your highest rated first` : "";
+    fillShelf("rw", all.slice(0, 60), _`Nothing completed on your AniList yet.`);
+  } catch (e) { if (tok === homeTok) setShelf("rw", errHTML(userErr(e), "rw"), true); }
 }
 function fyGenres(mode) {
   const k = { ANIME: "a", MANGA: "m", NOVEL: "n" }[mode], w = {};
@@ -179,9 +195,10 @@ async function runSearch() {
   try {
     const [d, sm] = await Promise.all([gql(QM, { s: q, t: M.t, f: M.f, sort: ["SEARCH_MATCH"] }, { signal: ctl.signal, pri: 0 }), softMap(M.t)]);
     if (ctl.signal.aborted) return;
-    const all = ((d.Page && d.Page.media) || []).map(mk), list = all.filter(m => !finished(sm, m)), hid = all.length - list.length;
-    $("#rsub").textContent = [list.length ? _n(list.length, "{0} found", "{0} found") : "", hid ? _n(hid, "{0} you've finished is hidden", "{0} you've finished are hidden") : ""].filter(Boolean).join(_(", "));
-    $("#results").innerHTML = list.length ? list.map(card).join("") : `<div class="msg">${esc(_`Nothing finished matches “${q}”. Try a different spelling, the Japanese title, or another type.`)}</div>`;
+    const all = ((d.Page && d.Page.media) || []).map(mk), list = all.filter(m => !finished(sm, m)), fin = all.filter(m => finished(sm, m));
+    $("#rsub").textContent = list.length ? _n(list.length, "{0} found", "{0} found") : "";
+    const again = fin.length ? `<h3 class="again">${mode === "ANIME" ? _`Already watched. Add one to rewatch it.` : _`Already read. Add one to reread it.`}</h3>${fin.map(card).join("")}` : "";
+    $("#results").innerHTML = list.length || fin.length ? list.map(card).join("") + again : `<div class="msg">${esc(_`Nothing finished matches “${q}”. Try a different spelling, the Japanese title, or another type.`)}</div>`;
     syncAdd($("#results"));
   } catch (e) { if (e.name === "AbortError" || ctl.signal.aborted) return; $("#results").innerHTML = errHTML(e.message, "search"); }
 }

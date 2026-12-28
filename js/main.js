@@ -1,7 +1,7 @@
 "use strict";
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-add],[data-open],[data-remove],[data-time],[data-more],[data-refresh],[data-genre],[data-addall],[data-act],[data-retry],[data-scroll],[data-mode],[data-close]"); if (!t) return;
+  const t = e.target.closest("[data-add],[data-open],[data-remove],[data-time],[data-rw],[data-more],[data-refresh],[data-genre],[data-addall],[data-act],[data-retry],[data-scroll],[data-mode],[data-close]"); if (!t) return;
   const d = t.dataset;
   if (d.close !== undefined) return closeSheet();
   if (d.more !== undefined) return morePaged(d.more);
@@ -13,6 +13,7 @@ document.addEventListener("click", e => {
   if (d.open !== undefined) return openDetails(d.open);
   if (d.remove !== undefined) return removeItem(d.remove);
   if (d.time !== undefined) return openTime(d.time);
+  if (d.rw !== undefined) return toggleRw(d.rw);
   if (d.retry !== undefined) return d.retry === "search" ? runSearch() : LOAD[d.retry] && LOAD[d.retry]();
   if (d.scroll !== undefined) { const sh = $("#sh-" + d.scroll); if (sh) sh.scrollBy({ left: +d.dir * sh.clientWidth * .85, behavior: calm.matches ? "auto" : "smooth" }); return; }
   if (d.mode !== undefined) { if (d.mode === S.mode) return; S.mode = d.mode; save(); syncTabs(); renderDiscover(); if ($("#q").value.trim()) runSearch(); return; }
@@ -51,18 +52,20 @@ document.addEventListener("keydown", e => {
 let rafS = 0;
 document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("shelf") && !rafS) rafS = requestAnimationFrame(() => { rafS = 0; updArrows(t.id.slice(3)); }); }, true);
 addEventListener("resize", () => $$(".shelf").forEach(s => updArrows(s.id.slice(3))));
-document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !t.classList.contains("preview")) t.style.visibility = "hidden"; }, true);
+document.addEventListener("error", e => { const t = e.target; if (!t || t.tagName !== "IMG" || t.classList.contains("preview")) return;
+  const small = t.dataset.small; if (small) { delete t.dataset.small; t.src = small; } else t.style.visibility = "hidden";
+}, true);
 // other tab saved
 addEventListener("storage", e => {
   if (e.key !== KEY || !e.newValue) return;
   try { const r = JSON.parse(e.newValue); if (!r || r.v !== 2) return; const was = [S.user, S.mode, S.lang, S.tl].join(); S = normalize(r); if (was !== [S.user, S.mode, S.lang, S.tl].join()) { ucache.clear(); refreshAll(); } else { applyTheme(); renderHead(); lastKeys = new Set(); afterChange(); } } catch (x) {}
 });
 
-applyTheme(); translatePage(); retitle(); renderHead(); syncTabs(); renderPledge(); renderHello(); renderDiscover();
+applyTheme(); translatePage(); retitle(); renderHead(); syncTabs(); renderPledge(); renderHello(); renderNotices(); renderDiscover();
 if (location.hash === "#next") setView("next", true);
 catchLogin();
 loadFromIDB().finally(() => { enrich(); syncAniList(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (view === "next" && Date.now() - alAt > MIN) nuRefresh(); else if (Date.now() - alAt > 5 * MIN) syncAniList(); });
 let today = new Date().toDateString();
-setInterval(() => { const d = new Date().toDateString(); if (d !== today) { today = d; renderPledge(); renderHello(); } }, MIN);
+setInterval(() => { const d = new Date().toDateString(); if (d !== today) { today = d; renderPledge(); renderHello(); renderNotices(); } }, MIN);
 setTimeout(store.tidy, 20000);

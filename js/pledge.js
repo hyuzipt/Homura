@@ -59,16 +59,22 @@ function renderDock() {
 }
 
 function touch() { cur().updated = Date.now(); save(); afterChange(); queueAutoSync(); }
-function afterChange() { if (applyOrder()) save(); renderPledge(); if (view === "next") renderNU(); renderHello(); syncAdd(); refreshDetail(); queueFY(); }
+function afterChange() { if (applyOrder()) save(); renderPledge(); if (view === "next") renderNU(); renderHello(); renderNotices(); syncAdd(); refreshDetail(); queueFY(); }
 function sealedToast() { toast(_`This list is locked, so it can't change.`, { action: _`Duplicate to edit`, fn: dupCurrent }); }
 function addItem(k) {
   if (sealed()) return sealedToast();
   const m = find(k); if (!m || inList(k) > -1) return;
   if (m.status && !okMedia(m)) return toast(_`Only finished series can be added, so this one has to wait.`);
-  const it = cleanItem(m); if (!it) return; it.ad = Date.now();
+  const it = cleanItem(m); if (!it) return; it.ad = Date.now(); if (seenBefore(k)) markRw(it);
   const its = items(); its.splice(insertAt(its, it), 0, it); pendingPlace.add(key(it)); touch(); queueEnrich();
   const n = items().length;
-  toast(n === GOAL ? _`Added ${m.title}. You can make your image now.` : n < GOAL ? _n(GOAL - n, "Added {1}. {0} more to go.", "Added {1}. {0} more to go.", m.title) : _`Added ${m.title}.`);
+  toast(n === GOAL ? _`Added ${m.title}. You can make your image now.` : n < GOAL ? _n(GOAL - n, "Added {1}. {0} more to go.", "Added {1}. {0} more to go.", m.title) : it.rw ? (kind(it) === "a" ? _`Added ${m.title} as a rewatch.` : _`Added ${m.title} as a reread.`) : _`Added ${m.title}.`);
+}
+function toggleRw(k) {
+  if (sealed()) return sealedToast();
+  const it = items()[inList(k)]; if (!it) return;
+  if (it.rw) ["rw", "rp0", "rs", "at"].forEach(x => delete it[x]); else markRw(it);
+  touch();
 }
 function removeItem(k) {
   if (sealed()) return sealedToast();

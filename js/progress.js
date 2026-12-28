@@ -1,11 +1,33 @@
 "use strict";
 
 let alDone = new Set(), alProg = new Map(), alInfo = new Map(), alSig = "";
+// rp0: times rewatched when it was added, rs: seen as rewatching since then
+const rwDone = (m, inf) => (m.rp0 !== undefined && (inf.r || 0) > m.rp0) || (inf.st === "COMPLETED" && (!!m.rs || inf.c > m.at));
 function stateOf(m) {
-  const k = key(m); if (alDone.has(k)) return "done";
-  const inf = alInfo.get(k);
+  const k = key(m), inf = alInfo.get(k);
+  if (m.rw && !(inf && inf.st === "DROPPED")) return inf && rwDone(m, inf) ? "done" : "open";
+  if (alDone.has(k)) return "done";
   if (inf && inf.st === "DROPPED") return { dropped: "dropped", completed: "done", hidden: "hidden", open: "open" }[S.dropMode] || "dropped";
   return "open";
+}
+const seenBefore = k => { const inf = alInfo.get(k); return inf && (inf.st === "COMPLETED" || inf.st === "REPEATING") ? inf : null; };
+function liveProg(m) {
+  const k = key(m), p = alProg.get(k); if (!p || !m.rw) return p;
+  const inf = alInfo.get(k) || {}; if (inf.st === "COMPLETED" || inf.st === "PLANNING") return undefined;
+  const tot = kind(m) === "a" ? m.eps : p.p ? m.ch : m.vol; return inf.st === "REPEATING" && tot && (p.p || p.v) >= tot ? undefined : p;
+}
+function markRw(it) {
+  const inf = seenBefore(key(it)); it.rw = 1; it.at = Date.now(); delete it.rs; delete it.rp0;
+  if (inf && inf.r !== undefined) it.rp0 = inf.r; if (inf && inf.st === "REPEATING") it.rs = 1; return it;
+}
+function trackRw() {
+  let ch = false;
+  S.lists.forEach(l => l.items.forEach(m => {
+    const inf = m.rw && alInfo.get(key(m)); if (!inf) return;
+    if (m.rp0 === undefined && inf.r !== undefined) { m.rp0 = inf.r; ch = true; }
+    if (!m.rs && (inf.st === "REPEATING" || inf.st === "CURRENT")) { m.rs = 1; ch = true; }
+  }));
+  if (ch) save();
 }
 const counted = m => { const s = stateOf(m); return s === "done" || s === "dropped"; };
 const shown = list => list.filter(m => stateOf(m) !== "hidden");
@@ -26,10 +48,10 @@ function tickAL() {
 function retryALNow() { if (!S.user || alBusy) return; clearTimeout(alRetryT); if (alErr) alErr.next = Date.now(); tickAL(); syncAniList(true); }
 const progKey = () => "progress:" + S.user.toLowerCase();
 function takeProgress(info, prog, at) {
-  const sig = [...info].map(([k, v]) => k + ":" + v.st + ":" + v.c).sort().join() + "|" + [...prog].map(([k, v]) => k + ":" + v.p + ":" + v.v).sort().join();
+  const sig = [...info].map(([k, v]) => k + ":" + v.st + ":" + v.c + ":" + (v.r || 0)).sort().join() + "|" + [...prog].map(([k, v]) => k + ":" + v.p + ":" + v.v).sort().join();
   alAt = at; if (sig === alSig) return false;
   alDone = new Set([...info].filter(([, v]) => v.st === "COMPLETED" || v.st === "REPEATING").map(x => x[0]));
-  alInfo = info; alProg = prog; alSig = sig || "|"; return true;
+  alInfo = info; alProg = prog; alSig = sig || "|"; trackRw(); return true;
 }
 async function syncAniList(force) {
   if (!S.user) { clearALErr(); if (alSig) { resetAL(); afterChange(); } return; }
@@ -51,7 +73,7 @@ async function syncAniList(force) {
 }
 function doneFrac(i) {
   if (stateOf(i) !== "open") return 1;
-  const p = alProg.get(key(i)); if (!p) return 0;
+  const p = liveProg(i); if (!p) return 0;
   if (kind(i) === "a") return i.fmt === "MOVIE" ? (p.p >= 1 ? 1 : 0) : i.eps ? Math.min(1, p.p / i.eps) : 0;
   if (i.ch && p.p) return Math.min(1, p.p / i.ch);
   if (i.vol && p.v) return Math.min(1, p.v / i.vol);
@@ -59,13 +81,18 @@ function doneFrac(i) {
 }
 const minsLeft = i => mins(i) * (1 - doneFrac(i));
 function progTxt(i) {
-  const p = alProg.get(key(i)); if (!p || stateOf(i) !== "open") return "";
+  const p = liveProg(i); if (!p || stateOf(i) !== "open") return "";
   return kind(i) === "a" ? _`on episode ${p.p}` : p.p ? _`on chapter ${p.p}` : _`on volume ${p.v}`;
 }
 const AL_LABEL = { COMPLETED: "Completed", REPEATING: "Rewatching", PAUSED: "Paused", DROPPED: "Dropped", PLANNING: "Planning" };
 function alBadge(m) {
   if (!S.user || !alSig) return "";
   const inf = alInfo.get(key(m)); if (!inf) return `<span class="alb none">${_`Not on your AniList`}</span>`;
+  if (m.rw && inf.st !== "DROPPED") {
+    const st = stateOf(m), a = kind(m) === "a", p = liveProg(m);
+    const t = st === "done" ? (a ? _`Rewatched` : _`Reread`) : p ? (a ? _`Rewatching, episode ${p.p}` : p.p ? _`Rereading, chapter ${p.p}` : _`Rereading, volume ${p.v}`) : inf.st === "REPEATING" || inf.st === "CURRENT" ? (a ? _`Rewatching` : _`Rereading`) : a ? _`Rewatch, not started` : _`Reread, not started`;
+    return `<span class="alb ${st === "done" ? "completed" : "current"}">${st === "done" ? ic("check") : ""}${esc(t)}</span>`;
+  }
   const p = alProg.get(key(m)), a = kind(m) === "a", fin = inf.st === "COMPLETED" || inf.st === "REPEATING";
   const bits = [inf.st === "CURRENT" ? (a ? _`Watching` : _`Reading`) : _(AL_LABEL[inf.st] || inf.st)];
   if (p && ["CURRENT", "PAUSED", "DROPPED"].includes(inf.st)) { const tot = a ? m.eps : p.p ? m.ch : m.vol, x = `${p.p || p.v}${tot ? `/${tot}` : ""}`; bits.push(a ? _("ep {0}", x) : p.p ? _("ch {0}", x) : _("vol {0}", x)); }

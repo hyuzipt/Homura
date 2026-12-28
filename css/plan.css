@@ -65,7 +65,9 @@ body.sealed .add:not(.on){opacity:.55}
 .more{display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:2/3;padding:0;border:1.5px dashed var(--soft);border-radius:6px;background:none;font-weight:700;font-size:15px}
 .more:hover{border-color:var(--ink);background:var(--paper)}
 .msg{padding:18px 0;color:var(--soft);max-width:60ch}
-.grid .msg{grid-column:1/-1}
+.grid .msg,.again{grid-column:1/-1}
+.again{padding-top:14px;font-size:18px}
+.again:first-child{padding-top:0}
 .gchips{display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
 .gchips::-webkit-scrollbar{display:none}
 .gchip{flex:none;padding:6px 0;border:0;border-bottom:2px solid transparent;background:none;font-size:15px;font-weight:500;color:var(--soft)}

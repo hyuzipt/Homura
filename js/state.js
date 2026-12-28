@@ -28,6 +28,7 @@ const cleanItem=i=>{
   if(+i.sd>0)o.sd=Math.round(+i.sd);
   if(i.pop!==undefined&&+i.pop>=0)o.pop=Math.round(+i.pop);
   if(+i.ad>0)o.ad=+i.ad;
+  if(i.rw){o.rw=1;o.at=+i.at>0?+i.at:Date.now();if(+i.rp0>=0&&i.rp0!==null)o.rp0=Math.round(+i.rp0);if(i.rs)o.rs=1}
   ["te","tr","tn"].forEach(k=>{if(typeof i[k]==="string")o[k]=i[k].slice(0,200)});
   return o;
 };
