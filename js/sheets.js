@@ -28,7 +28,7 @@ function openDetails(k) {
   const others = [m.te, m.tr, m.tn].filter((v, i, a) => v && v !== m.title && a.indexOf(v) === i);
   const tk = openSheet(`<div class="det"><div class="dcov"${tint(m)}>${coverImg(m, false)}</div><div><button type="button" class="ib bare dclose" data-close aria-label="${_`Close`}">${ic("x")}</button>
       <h2 class="dt">${esc(m.title)}</h2><p class="dsub">${esc(others.join(" / "))}</p><p class="dsub" id="dsub">&nbsp;</p>
-      <dl class="facts">${fact(_`Type`, fmtLabel(m))}${fact(_`Length`, lenTxt(m) || _`Unknown`)}${fact(f > 0 && f < 1 ? _`Time left` : _`Time`, !x ? _`Unknown` : f >= 1 ? _`Done` : hm(minsLeft(m)))}${fact(_`Score`, m.score ? (m.score / 10).toFixed(1) : _`None`)}</dl>
+      <dl class="facts">${fact(_`Type`, fmtLabel(m) + adultTag(m))}${fact(_`Length`, lenTxt(m) || _`Unknown`)}${fact(f > 0 && f < 1 ? _`Time left` : _`Time`, !x ? _`Unknown` : f >= 1 ? _`Done` : hm(minsLeft(m)))}${fact(_`Score`, m.score ? (m.score / 10).toFixed(1) : _`None`)}</dl>
       ${m.genres && m.genres.length ? `<p class="genres">${esc(m.genres.map(g => _(g)).join(_(", ")))}</p>` : ""}
       <div class="sact" id="dact" data-k="${esc(k)}">${detailActions(m)}</div></div></div>
   <p class="desc short" id="ddesc">${_`Loading the synopsis…`}</p><button type="button" class="lk" id="dmore" hidden>${_`Read the full synopsis`}</button><div id="drel"></div>`, "wide");
@@ -48,7 +48,7 @@ const REL = { PREQUEL: "Prequel", PARENT: "Main story", SEQUEL: "Sequel", SIDE_S
 const RORD = Object.keys(REL);
 function renderRelations(m, edges) {
   const box = $("#drel"); if (!box) return;
-  const rows = edges.filter(e => e && e.node && REL[e.relationType] && !e.node.isAdult && (e.node.type === "ANIME" || e.node.type === "MANGA"))
+  const rows = edges.filter(e => e && e.node && REL[e.relationType] && (S.adult || !e.node.isAdult) && (e.node.type === "ANIME" || e.node.type === "MANGA"))
     .sort((a, b) => RORD.indexOf(a.relationType) - RORD.indexOf(b.relationType)).map(e => ({ rel: e.relationType, raw: e.node, it: mk(e.node) }));
   if (!rows.length) return void (box.innerHTML = "");
   const series = rows.filter(r => ["PREQUEL", "SEQUEL", "PARENT"].includes(r.rel) && okMedia(r.raw) && !alDone.has(key(r.it))).map(r => key(r.it));
@@ -131,6 +131,7 @@ function openSettings(focusName) {
   ${f(_`Appearance`, seg("thm", "v", [["system", _`Match device`], ["light", _`Light`], ["dark", _`Dark`]], S.theme))}
   ${f(_`Accent color`, `<div class="inks" id="inks">${INKS.map((c, i) => `<button type="button" class="sw" data-ink="${i}" style="background:${c[1]}" aria-label="${_(c[0])}" aria-pressed="${S.ink === i}"></button>`).join("")}<label class="sw swc" title="${_`Pick any color`}" aria-pressed="${S.ink < 0}">${ic("drop")}<input type="color" id="cc" value="${esc(S.custom)}" aria-label="${_`Pick any color`}"></label></div>`, `<small>${_`Used for buttons, checks and the image.`}</small>`)}
   ${f(_`Titles you dropped on AniList`, seg("dropm", "v", Object.entries(DROPS).map(([v, l]) => [v, _(l)]), S.dropMode), `<small id="dmhelp"></small>`)}
+  <div class="field"><label class="chk"><input type="checkbox" id="adult"${S.adult ? " checked" : ""}> ${_`Show 18+ titles`}</label><small>${_`Only turn this on if you're 18 or older. They show up in search, your AniList rows and their own genre.`}</small></div>
   <h3 class="sub2">${_`Saving and backup`}</h3><p class="small">${storageNote()}</p>
   <div class="sact"><button type="button" class="btn sm" id="bex">${_`Save backup file`}</button><button type="button" class="btn sm" id="bim">${_`Load backup file`}</button><input type="file" id="bfile" accept="application/json,.json" hidden></div>
   <p class="small">${_`A backup has all your lists and settings, but never your AniList login.`}</p>
@@ -143,6 +144,7 @@ function openSettings(focusName) {
   onSeg("thm", v => { S.theme = v; save(); applyTheme(); });
   const dm = () => $("#dmhelp").textContent = _(DROP_HELP[S.dropMode]) + (S.user ? "" : " " + _`This needs AniList connected.`); dm();
   onSeg("dropm", v => { S.dropMode = v; save(); dm(); afterChange(); });
+  $("#adult").onchange = e => { S.adult = e.target.checked; save(); renderDiscover(); if (lastQ) runSearch(); syncAdd(); };
   const syncInk = () => $$("#inks .sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ink !== undefined ? +b.dataset.ink === S.ink : S.ink < 0)));
   $$("#inks [data-ink]").forEach(b => b.onclick = () => { S.ink = +b.dataset.ink; save(); applyTheme(); syncInk(); });
   $("#cc").oninput = e => { S.custom = e.target.value; S.ink = -1; save(); applyTheme(); syncInk(); };

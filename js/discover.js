@@ -3,7 +3,7 @@
 const skel = n => Array.from({ length: n }, () => '<div class="sk"></div>').join("");
 function card(m) {
   const k = esc(key(m)), t = esc(m.title);
-  return `<article class="card"><div class="pw"><button type="button" class="poster" data-open="${k}" aria-label="${esc(_`${m.title}, details`)}"${tint(m)}>${m.cover ? coverImg(m) : `<span class="nocov">${t}</span>`}</button><button type="button" class="add" data-add="${k}"></button></div><b title="${t}">${t}</b><span class="meta">${esc(left(m))}${mins(m) ? `<i>${esc(right(m))}</i>` : ""}</span>${m.note ? `<span class="note">${esc(m.note)}</span>` : m.score ? `<span class="note">${esc(_`Score ${(m.score / 10).toFixed(1)}`)}</span>` : ""}</article>`;
+  return `<article class="card"><div class="pw"><button type="button" class="poster" data-open="${k}" aria-label="${esc(_`${m.title}, details`)}"${tint(m)}>${m.cover ? coverImg(m) : `<span class="nocov">${t}</span>`}</button><button type="button" class="add" data-add="${k}"></button></div><b title="${t}">${t}</b><span class="meta">${esc(left(m) + adultTag(m))}${mins(m) ? `<i>${esc(right(m))}</i>` : ""}</span>${m.note ? `<span class="note">${esc(m.note)}</span>` : m.score ? `<span class="note">${esc(_`Score ${(m.score / 10).toFixed(1)}`)}</span>` : ""}</article>`;
 }
 function syncAdd(root = document) {
   const sl = sealed();
@@ -24,6 +24,7 @@ function syncAdd(root = document) {
 let homeTok = 0, fySig = "", bcSig = "", fyShift = 0, bcIdx = 0, fySeen = new Set();
 const LOAD = {}, RS = {};
 const GENRES = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror", "Mahou Shoujo", "Mecha", "Music", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller"];
+const ADULT = "Hentai", genres = () => (S.adult ? [...GENRES, ADULT] : GENRES);
 const SHORT = { ANIME: { el: 14 }, MANGA: { cl: 51 }, NOVEL: { vl: 6 } };
 const POP = { ANIME: 20000, MANGA: 8000, NOVEL: 3000 }, GEM = { ANIME: 25000, MANGA: 6000, NOVEL: 2500 };
 const STD = [
@@ -77,7 +78,7 @@ const loaded = new Set();
 const rowSeen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rowSeen.unobserve(e.target); loadRow(e.target.dataset.row); } }), { rootMargin: "350px 0px" });
 function loadRow(id) { if (loaded.has(id) || !LOAD[id]) return; [...Object.keys(LOAD)].filter(k => LOAD[k] === LOAD[id]).forEach(k => loaded.add(k)); LOAD[id](); }
 function renderDiscover() {
-  const tok = ++homeTok, mode = S.mode, gx = GENRES.includes(S.gx) ? S.gx : "Romance";
+  const tok = ++homeTok, mode = S.mode, gx = genres().includes(S.gx) ? S.gx : "Romance";
   const again = (id, txt, hide) => `<button type="button" class="lk" data-refresh="${id}"${hide ? " hidden" : ""}>${txt}</button>`;
   let h = rowHTML("fy", _`Picked for you`, "", again("fy", _`New picks`));
   h += rowHTML("bc", _`Because you added a title`, "", again("bc", _`Another title`, true));
@@ -85,7 +86,7 @@ function renderDiscover() {
   else h += `<section class="row connect"><div><h2>${_`Bring your AniList`}</h2><p>${_`See what's sitting in your Planning, Paused and Dropped lists, hide everything you've finished, and count the episodes you've already watched.`}</p></div><button type="button" class="btn" data-act="user">${_`Connect AniList`}</button></section>`;
   const std = r => rowHTML(r.id, _(r.title), r.sub ? _(r.sub[mode]) : "");
   h += STD.slice(0, 3).map(std).join("");
-  h += `<section class="row" data-row="gx"><div class="rh"><h2>${_`Explore a genre`}</h2>${arrows("gx")}</div><div class="gchips" id="gchips">${GENRES.map(g => `<button type="button" class="gchip" data-genre="${esc(g)}" aria-pressed="${g === gx}">${esc(_(g))}</button>`).join("")}</div><div class="shelf" id="sh-gx">${skel(8)}</div></section>`;
+  h += `<section class="row" data-row="gx"><div class="rh"><h2>${_`Explore a genre`}</h2>${arrows("gx")}</div><div class="gchips" id="gchips">${genres().map(g => `<button type="button" class="gchip" data-genre="${esc(g)}" aria-pressed="${g === gx}">${esc(_(g))}</button>`).join("")}</div><div class="shelf" id="sh-gx">${skel(8)}</div></section>`;
   h += STD.slice(3).map(std).join("");
   rowSeen.disconnect(); loaded.clear();
   $("#rows").innerHTML = h;
@@ -98,9 +99,9 @@ function renderDiscover() {
   $$("[data-row]").forEach(e => rowSeen.observe(e));
 }
 const nouns = mode => _(MODES[mode].noun);
-function stdFetch(mode, vars) { const M = MODES[mode]; return async p => { const [d, sm] = await Promise.all([gql(QM, { t: M.t, f: M.f, ...vars, p }), softMap(M.t)]), pg = pageOf(d); return { list: pg.media.map(mk).filter(m => !finished(sm, m)), hasNext: pg.hasNext }; }; }
+function stdFetch(mode, vars) { const M = MODES[mode]; return async p => { const [d, sm] = await Promise.all([gql(QM, { t: M.t, f: M.f, ad: false, ...vars, p }), softMap(M.t)]), pg = pageOf(d); return { list: pg.media.map(mk).filter(m => !finished(sm, m)), hasNext: pg.hasNext }; }; }
 const doneMsg = () => (S.user ? _`You've finished everything here. Impressive.` : _`Nothing here right now.`);
-function loadGenre(tok, mode) { const g = GENRES.includes(S.gx) ? S.gx : "Romance"; return pagedRow("gx", tok, stdFetch(mode, { sort: ["POPULARITY_DESC"], g }), _`Nothing finished found for ${_(g)}.`); }
+function loadGenre(tok, mode) { const g = genres().includes(S.gx) ? S.gx : "Romance"; return pagedRow("gx", tok, stdFetch(mode, { sort: ["POPULARITY_DESC"], g, ad: g === ADULT }), _`Nothing finished found for ${_(g)}.`); }
 async function loadUser(tok, mode) {
   const ids = ["pl", "pa", "dr"], u = S.user, t = MODES[mode].t; ids.forEach(id => setShelf(id, skel(8)));
   try {
@@ -137,7 +138,7 @@ async function loadRW(tok, mode) {
 }
 function fyGenres(mode) {
   const k = { ANIME: "a", MANGA: "m", NOVEL: "n" }[mode], w = {};
-  items().forEach(i => (i.genres || []).forEach(g => w[g] = (w[g] || 0) + (kind(i) === k ? 2 : 1)));
+  items().forEach(i => (i.genres || []).filter(g => g !== ADULT).forEach(g => w[g] = (w[g] || 0) + (kind(i) === k ? 2 : 1)));
   return { w, top: Object.entries(w).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(x => x[0]) };
 }
 const fyKey = mode => mode + "|" + fyGenres(mode).top.slice(0, 3).join(",") + "|" + S.user;
@@ -193,7 +194,7 @@ async function runSearch() {
   const ctl = sCtl = new AbortController();
   $("#rtitle").textContent = _`Results for “${q}”`; $("#rsub").textContent = ""; $("#results").innerHTML = skel(10);
   try {
-    const [d, sm] = await Promise.all([gql(QM, { s: q, t: M.t, f: M.f, sort: ["SEARCH_MATCH"] }, { signal: ctl.signal, pri: 0 }), softMap(M.t)]);
+    const [d, sm] = await Promise.all([gql(QM, { s: q, t: M.t, f: M.f, sort: ["SEARCH_MATCH"], ad: S.adult ? undefined : false }, { signal: ctl.signal, pri: 0 }), softMap(M.t)]);
     if (ctl.signal.aborted) return;
     const all = ((d.Page && d.Page.media) || []).map(mk), list = all.filter(m => !finished(sm, m)), fin = all.filter(m => finished(sm, m));
     $("#rsub").textContent = list.length ? _n(list.length, "{0} found", "{0} found") : "";

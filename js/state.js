@@ -39,7 +39,7 @@ const newList=(name,items=[])=>({id:uid(),name,items,sealed:0,created:Date.now()
 const ORDERS={custom:"Your own order",added:"Order you added them",type:"Anime, manga, then novels",popular:"Most popular first"};
 const TITLES={en:"English",romaji:"Romaji",native:"Original"};
 const jaUser=(navigator.language||"").toLowerCase().startsWith("ja");
-const DEF=()=>({v:2,inks2:1,lang:jaUser?"ja":"en",tl:jaUser?"native":"en",imgTheme:"light",name:"",year:defYear(),ink:0,custom:"#e6007e",theme:"system",user:"",avatar:"",hpd:2,spd:"avg",pgs:16,wpm:250,mode:"ANIME",gx:"Romance",imgMode:"one",alClient:"",token:"",tokenExp:0,alId:0,syncMode:"off",autoSync:false,dropMode:"dropped",order:"custom",nu:null,listName:"",tag:"",lastSync:0,saved:0,lists:[],cur:null});
+const DEF=()=>({v:2,inks2:1,lang:jaUser?"ja":"en",tl:jaUser?"native":"en",imgTheme:"light",name:"",year:defYear(),ink:0,custom:"#e6007e",theme:"system",user:"",avatar:"",hpd:2,spd:"avg",pgs:16,wpm:250,mode:"ANIME",gx:"Romance",imgMode:"one",alClient:"",token:"",tokenExp:0,alId:0,syncMode:"off",autoSync:false,dropMode:"dropped",adult:false,order:"custom",nu:null,listName:"",tag:"",lastSync:0,saved:0,lists:[],cur:null});
 
 function normalize(r){
   const S=DEF();if(!r||typeof r!=="object")r={};
@@ -66,6 +66,7 @@ function normalize(r){
   if(["off","list","tag"].includes(r.syncMode))S.syncMode=r.syncMode;
   S.autoSync=!!r.autoSync;
   if(["dropped","completed","hidden","open"].includes(r.dropMode))S.dropMode=r.dropMode;
+  S.adult=r.adult===true;
   if(ORDERS[r.order])S.order=r.order;
   S.nu=nuClean(r.nu);
   if(typeof r.listName==="string"&&r.listName.trim().length<=40)S.listName=r.listName.trim();

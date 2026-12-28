@@ -6,7 +6,7 @@ const MIN = 6e4, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
 const MF = "id siteUrl type format status isAdult averageScore popularity episodes duration chapters volumes genres countryOfOrigin title{romaji english native} coverImage{large color}";
 const NOTOUT = "status_not_in:[RELEASING,NOT_YET_RELEASED]";
-const QM = `query($s:String,$t:MediaType,$f:[MediaFormat],$sort:[MediaSort],$g:String,$pop:Int,$popl:Int,$sg:Int,$el:Int,$cl:Int,$vl:Int,$p:Int){Page(page:$p,perPage:40){pageInfo{hasNextPage} media(search:$s,type:$t,format_in:$f,sort:$sort,genre:$g,popularity_greater:$pop,popularity_lesser:$popl,averageScore_greater:$sg,episodes_lesser:$el,chapters_lesser:$cl,volumes_lesser:$vl,isAdult:false,${NOTOUT}){${MF}}}}`;
+const QM = `query($s:String,$t:MediaType,$f:[MediaFormat],$sort:[MediaSort],$g:String,$pop:Int,$popl:Int,$sg:Int,$el:Int,$cl:Int,$vl:Int,$ad:Boolean,$p:Int){Page(page:$p,perPage:40){pageInfo{hasNextPage} media(search:$s,type:$t,format_in:$f,sort:$sort,genre:$g,popularity_greater:$pop,popularity_lesser:$popl,averageScore_greater:$sg,episodes_lesser:$el,chapters_lesser:$cl,volumes_lesser:$vl,isAdult:$ad,${NOTOUT}){${MF}}}}`;
 const QS = `query($t:MediaType,$f:[MediaFormat],$g:String,$p:Int){Page(page:$p,perPage:40){pageInfo{hasNextPage} media(type:$t,format_in:$f,genre:$g,sort:[POPULARITY_DESC],isAdult:false,averageScore_greater:65,${NOTOUT}){${MF} relations{edges{relationType node{id type}}}}}}`;
 const QR = `query($id:Int,$p:Int){Media(id:$id){id recommendations(page:$p,perPage:25,sort:[RATING_DESC]){pageInfo{hasNextPage} nodes{mediaRecommendation{${MF}}}}}}`;
 const QU = `query($u:String,$t:MediaType){MediaListCollection(userName:$u,type:$t,status_in:[PLANNING,PAUSED,DROPPED]){lists{entries{status updatedAt progress media{${MF}}}}}}`;

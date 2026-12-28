@@ -22,7 +22,7 @@ for (const f of files) {
   for (const m of s.matchAll(/_n\([^"`]*("(?:[^"\\]|\\.)*"),\s*("(?:[^"\\]|\\.)*")/g)) keys.add(str(m[2]));
   const block = (re, pick) => { const m = s.match(re); if (m) for (const x of m[1].matchAll(pick)) keys.add(x[1]); };
   for (const n of ["ORDERS", "TITLES", "FMT", "KIND", "KINDS", "REL", "DROPS", "DROP_HELP", "AL_LABEL"]) block(new RegExp(`\\b${n}\\s*=\\s*\\{([^}]*)\\}`), /:\s*"([^"]+)"/g);
-  block(/GENRES = \[([^\]]*)\]/, /"([^"]+)"/g); block(/INKS=\[(.*)\];/, /\["([^"]+)"/g);
+  block(/GENRES = \[([^\]]*)\]/, /"([^"]+)"/g); for (const m of s.matchAll(/ADULT = "([^"]+)"/g)) keys.add(m[1]); block(/INKS=\[(.*)\];/, /\["([^"]+)"/g);
   for (const m of s.matchAll(/noun:"([^"]+)"/g)) keys.add("Search " + m[1]);
   if (f === "discover.js") for (const m of s.matchAll(/title: "([^"]+)"|(?:ANIME|MANGA|NOVEL): "([^"]{2,})"/g)) keys.add(m[1] || m[2]);
   if (f === "themes.js") for (const m of s.matchAll(/(?:name|note): "([^"]+)"/g)) keys.add(m[1]);

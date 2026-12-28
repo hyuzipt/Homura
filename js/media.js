@@ -6,7 +6,7 @@ const mk = m => {
   it.title = pickTitle(it); DB.set(key(it), it); return it;
 };
 const find = k => DB.get(k) || items().find(i => key(i) === k) || null;
-const okMedia = m => m && !m.isAdult && m.status !== "RELEASING" && m.status !== "NOT_YET_RELEASED";
+const okMedia = m => m && (S.adult || !m.isAdult) && m.status !== "RELEASING" && m.status !== "NOT_YET_RELEASED";
 
 const PV = 175, WV = 60000, WC = 4000, WT = 3.5; // pages/volume, words/volume, words/chapter, min/webtoon chapter
 const SPD = { slow: [25, 150], avg: [16, 250], fast: [10, 350] };
@@ -35,6 +35,7 @@ function lenTxt(m) {
   return k === "n" ? vol || ch : ch || vol;
 }
 const left = m => { const l = lenTxt(m); return l ? _("{0}, {1}", fmtLabel(m), l) : fmtLabel(m); };
+const adultTag = m => (m.isAdult ? _(", ") + "18+" : "");
 const right = m => { const x = mins(m); return x ? `${hm(x)}${m.ov ? "*" : ""}` : "?"; };
 function tally(list = items()) {
   const t = { a: 0, m: 0, n: 0 }, c = { a: 0, m: 0, n: 0 }, left = { a: 0, m: 0, n: 0 };
