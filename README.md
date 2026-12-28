@@ -6,7 +6,7 @@
 
 **Turns the anime, manga and light novels you keep putting off into a New Year's resolution.**
 
-Named after Homura Akemi, who keeps going back until she gets it right.<br>
+Pick your titles, make the image, and share it on AniList.<br>
 You only get one year.
 
 ![JavaScript](https://img.shields.io/badge/javascript-no%20build-555?style=flat-square&logo=javascript&logoColor=white)
