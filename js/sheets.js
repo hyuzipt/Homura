@@ -136,7 +136,7 @@ function openSettings(focusName) {
   <h3 class="sub2">${_`Saving and backup`}</h3><p class="small">${storageNote()}</p>
   <div class="sact"><button type="button" class="btn sm" id="bex">${_`Save backup file`}</button><button type="button" class="btn sm" id="bim">${_`Load backup file`}</button><input type="file" id="bfile" accept="application/json,.json" hidden></div>
   <p class="small">${_`A backup has all your lists and settings, but never your AniList login.`}</p>
-  <div class="sact foot"><button type="button" class="lk" id="cclr">${_`Clear saved AniList data`}</button><button type="button" class="lk danger" id="sclr"${sealed() || !items().length ? " disabled" : ""}>${esc(_`Empty “${cur().name}”`)}</button></div>`);
+  <div class="sact foot"><button type="button" class="lk" id="cclr">${_`Clear saved AniList data`}</button><button type="button" class="lk danger" id="sclr"${sealed() || !items().length ? " disabled" : ""}>${esc(_`Empty “${cur().name}”`)}</button></div><p class="credit">${credit()}</p>`);
   $("#sn").oninput = e => { S.name = e.target.value.trim().slice(0, 24); save(); renderHead(); renderPledge(); };
   $("#sy").oninput = e => { const y = parseInt(e.target.value, 10); if (y >= 2000 && y <= 2100) { S.year = y; save(); renderHead(); renderPledge(); renderHello(); } };
   $("#sy").onblur = e => { e.target.value = S.year; };

@@ -94,4 +94,5 @@ DICT.ja = {
   "Show 18+ titles": "18歳以上向けの作品を表示", "Only turn this on if you're 18 or older. They show up in search, your AniList rows and their own genre.": "18歳以上の方だけオンにしてください。検索、AniListの行、専用のジャンルに表示されます。", "Hentai": "成人向け",
   "Blur 18+ covers": "18歳以上向けの表紙をぼかす", "Only on the site. The image has its own option when you make it.": "サイト上だけの設定です。画像は作成時に別で選べます。",
   "Waiting for AniList's numbers for {0} titles. The order fixes itself when they arrive.": "{0}作品の人気データをAniListから取得中です。届くと自動で並べ直します。", "By how many people have it on AniList. A series stays together, placed by its most popular title.": "AniListで登録している人の多い順です。シリーズはまとめて、一番人気の作品の位置に並びます。", ", on {0} lists": "、{0}人が登録",
+  "Made by {0}": "制作：{0}",
 };

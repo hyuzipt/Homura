@@ -21,8 +21,10 @@ const dShort = t => new Date(t).toLocaleDateString(loc(), { day: "numeric", mont
 const dMonth = t => new Date(t).toLocaleDateString(loc(), { month: "short", year: "numeric" });
 const dTime = t => new Date(t).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" });
 const dStamp = t => new Date(t).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const HYUZI = '<a href="https://anilist.co/user/Hyuzi" target="_blank" rel="noopener">Hyuzi</a>', credit = () => _`Made by ${HYUZI}`;
 function translatePage() {
   document.documentElement.lang = lang();
   $$("[data-t]").forEach(e => { e.dataset.en ??= e.textContent; e.textContent = _(e.dataset.en); });
   $$("[data-t-label]").forEach(e => e.setAttribute("aria-label", _(e.dataset.tLabel)));
+  const c = $("#credit"); if (c) c.innerHTML = credit();
 }
