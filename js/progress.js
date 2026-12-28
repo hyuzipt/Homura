@@ -57,19 +57,20 @@ async function syncAniList(force) {
   if (!S.user) { clearALErr(); if (alSig) { resetAL(); afterChange(); } return; }
   if (alBusy || (alErr && !force && Date.now() < alErr.next)) return;
   alBusy = true; tickAL();
-  const u = S.user;
+  const u = S.user; let a, m;
   try {
-    if (!alSig) { const c = await store.get(progKey()); if (c && S.user === u && !alSig && takeProgress(new Map(c.info), new Map(c.prog), c.t)) afterChange(); }
-    const [a, m] = await Promise.all([statusMap("ANIME"), statusMap("MANGA")]);
-    if (S.user !== u) return;
-    const info = new Map([...(a.info || []), ...(m.info || [])]), prog = new Map([...(a.prog || []), ...(m.prog || [])]);
-    const had = !!alErr; clearALErr();
-    const changed = takeProgress(info, prog, Date.now());
-    store.set(progKey(), { t: Date.now(), info: [...info], prog: [...prog] });
-    if (changed || had) afterChange();
-    if (had) { toast(_`AniList is back. Your progress is up to date.`); renderDiscover(); if (lastQ) runSearch(); }
-  } catch (e) { if (S.user === u) { scheduleALRetry(e); afterChange(); tickAL(); } }
-  finally { alBusy = false; tickAL(); if (S.user && S.user !== u) syncAniList(); }
+    if (!alSig) { const c = await store.get(progKey()); if (c && S.user === u && !alSig && takeProgress(new Map(c.info), new Map(c.prog), c.t)) try { afterChange(); } catch (e) { console.error(e); } }
+    [a, m] = await Promise.all([statusMap("ANIME"), statusMap("MANGA")]);
+  } catch (e) { if (S.user === u) { scheduleALRetry(e); alBusy = false; afterChange(); tickAL(); return; } }
+  alBusy = false;
+  if (S.user !== u) { if (S.user) syncAniList(); return; }
+  tickAL();
+  const info = new Map([...(a.info || []), ...(m.info || [])]), prog = new Map([...(a.prog || []), ...(m.prog || [])]);
+  const had = !!alErr; clearALErr();
+  const changed = takeProgress(info, prog, Date.now());
+  store.set(progKey(), { t: Date.now(), info: [...info], prog: [...prog] });
+  if (changed || had) afterChange();
+  if (had) { toast(_`AniList is back. Your progress is up to date.`); renderDiscover(); if (lastQ) runSearch(); }
 }
 function doneFrac(i) {
   if (stateOf(i) !== "open") return 1;

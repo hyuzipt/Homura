@@ -92,4 +92,5 @@ DICT.ja = {
 
   "{1} starts in {0} days": "{1}年まであと{0}日", "Pick {0} more titles to lock your list in time.": "あと{0}作品選ぶとロックできます。", "Your list isn't locked yet. Lock it when you're happy with it.": "リストはまだロックしていません。決まったらロックしましょう。", "{0} days left in {1}": "{1}年は残り{0}日", "{0} titles to go.": "残り{0}作品。", "That's about {0} a day.": "1日約{0}のペースです。", "See what's next": "次の作品を見る", "Homura was updated": "Homuraが更新されました", "Refresh the page to get the new version. Your lists stay saved.": "再読み込みすると新しい版になります。リストは保存されたままです。", "Refresh": "再読み込み", "Later": "あとで",
   "Show 18+ titles": "18歳以上向けの作品を表示", "Only turn this on if you're 18 or older. They show up in search, your AniList rows and their own genre.": "18歳以上の方だけオンにしてください。検索、AniListの行、専用のジャンルに表示されます。", "Hentai": "成人向け",
+  "Blur 18+ covers": "18歳以上向けの表紙をぼかす", "Only on the site. The image has its own option when you make it.": "サイト上だけの設定です。画像は作成時に別で選べます。",
 };

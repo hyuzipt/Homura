@@ -101,7 +101,7 @@ async function nuLoadPace(){
 }
 const nuPaceOf=t=>nuPace[t]||(t==="m"?3:1.5);
 
-const nuPic=u=>`<img src="${esc(u||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")}" alt="" loading="lazy" decoding="async">`;
+const nuPic=(u,i)=>`<img${is18(i)?' class="ad"':""} src="${esc(u||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")}" alt="" loading="lazy" decoding="async">`;
 const nuBtn=(a,k,t,c="")=>`<button type="button" class="${c==="lk"?"lk":"btn "+c}" data-nu="${a}" data-k="${esc(k)}">${esc(t)}</button>`;
 const nuDate=d=>d-Date.now()>300*DAY?dMonth(d):dShort(d);
 const nuNext=(s,p=s.p+1)=>({film:_`The film`,episode:_`Episode ${p}`,chapter:_`Chapter ${p}`,volume:_`Volume ${p}`})[s.unitW];
@@ -121,7 +121,7 @@ function nuReel(s){
   else h=`<div class="solid" aria-hidden="true"><i style="width:${s.p/n*100}%"></i></div>`;
   return `<div class="nureel">${h}<p>${s.a?_`${num(s.p)} watched, ${num(r)} to go, about ${hm(r*s.per)}`:_`${num(s.p)} read, ${num(r)} to go, about ${hm(r*s.per)}`}</p></div>`;
 }
-const nuBox=s=>`<div class="nubox" aria-hidden="true"><div class="body"><div class="side"><span>${esc(s.title)}</span></div>${s.big?`<img src="${esc(s.big)}" data-small="${esc(s.img)}" alt="">`:`<div class="noart"></div>`}</div></div>`;
+const nuBox=s=>`<div class="nubox" aria-hidden="true"><div class="body"><div class="side"><span>${esc(s.title)}</span></div>${s.big?`<img${is18(s.i)?' class="ad"':""} src="${esc(s.big)}" data-small="${esc(s.img)}" alt="">`:`<div class="noart"></div>`}</div></div>`;
 const nuPanelOf=(s,name,ep,why,acts,reel="")=>`<section class="nuhero" style="--show:${s.color};--on:${s.ink}"><div class="in">${nuBox(s)}<div><h2 class="name">${esc(name)}</h2><p class="ep">${esc(ep)}</p><p class="why">${esc(why)}</p><div class="nuacts">${acts}</div></div></div>${reel}</section>`;
 function nuHeroHTML(s,q){
   const pinned=NU().pin[nuKind]===s.k,mark={film:_`I watched it`,episode:_`I watched episode ${s.p+1}`,chapter:_`I read chapter ${s.p+1}`,volume:_`I read volume ${s.p+1}`}[s.unitW];
@@ -130,7 +130,7 @@ function nuHeroHTML(s,q){
 }
 function nuSpine(s,tag,cls=""){
   const r=s.unk?0:nuLeft(s),w=s.unk?52:Math.round(Math.min(116,Math.max(52,46+r*1.1))),lines=Math.floor((w-12)/16)*16;
-  return `<li class="${cls}" style="width:${w}px"><button type="button" class="spine" style="--c:${s.color};--t:${s.ink}" data-nu="open" data-k="${esc(s.k)}" title="${esc(s.title)}" aria-expanded="${nuOpen===s.k}" aria-label="${esc([s.title,s.unk?nuNext(s):_`${nuPl(r,nuUnit(s))} left`,tag].join(_(", ")))}">${nuPic(s.img)}<span style="max-width:${s.unk?32:lines}px">${esc(s.title)}</span>${s.unk||s.fin?"":`<em>${r>999?"999+":r}</em>`}</button><div class="tag" aria-hidden="true">${esc(tag)}</div></li>`;
+  return `<li class="${cls}" style="width:${w}px"><button type="button" class="spine" style="--c:${s.color};--t:${s.ink}" data-nu="open" data-k="${esc(s.k)}" title="${esc(s.title)}" aria-expanded="${nuOpen===s.k}" aria-label="${esc([s.title,s.unk?nuNext(s):_`${nuPl(r,nuUnit(s))} left`,tag].join(_(", ")))}">${nuPic(s.img,s.i)}<span style="max-width:${s.unk?32:lines}px">${esc(s.title)}</span>${s.unk||s.fin?"":`<em>${r>999?"999+":r}</em>`}</button><div class="tag" aria-hidden="true">${esc(tag)}</div></li>`;
 }
 function nuShelf(title,sub,list,q,info){
   if(!list.length)return"";const o=list.find(x=>x.s.k===nuOpen);
@@ -143,7 +143,7 @@ function nuPanel(s,lines,q){
   if(!s.doneFor){if(off)b.push(nuBtn("putback",k,_`Put back on the shelf`,"sm"));else if(!s.fin)b.push(nuBtn("leave",k,_`Leave it out`,"sm"))}
   if(st.ov[k])b.push(nuBtn("reset",k,_`Clear what I marked here`,"lk"));
   b.push(`<button type="button" class="lk" data-open="${esc(k)}">${_`Details`}</button>`);
-  return `<div class="pick" id="nupick">${nuPic(s.img)}<div><h3>${esc(s.title)}</h3>${lines.filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join("")}</div><div class="do">${b.join("")}</div></div>`;
+  return `<div class="pick" id="nupick">${nuPic(s.img,s.i)}<div><h3>${esc(s.title)}</h3>${lines.filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join("")}</div><div class="do">${b.join("")}</div></div>`;
 }
 const nuProgress=s=>s.p===0?_`Not started.`+(s.total?" "+nuPl(s.total,nuUnit(s))+".":""):s.total?_`${nuNext(s,s.p)} of ${s.total}.`:nuNext(s,s.p)+".";
 function nuLive(){

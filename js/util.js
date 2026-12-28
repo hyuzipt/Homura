@@ -31,7 +31,7 @@ function fitAccent(c, dark) {
 const mq = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const dark = S.theme === "dark" || (S.theme === "system" && mq.matches), a = fitAccent(baseInk(), dark), st = document.documentElement.style;
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.dataset.theme = dark ? "dark" : "light"; document.documentElement.classList.toggle("blur18", S.blur);
   st.setProperty("--accent", a); st.setProperty("--on-accent", onColor(a));
   $("#tc").content = dark ? "#101114" : "#ffffff";
 }

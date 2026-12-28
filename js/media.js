@@ -35,7 +35,8 @@ function lenTxt(m) {
   return k === "n" ? vol || ch : ch || vol;
 }
 const left = m => { const l = lenTxt(m); return l ? _("{0}, {1}", fmtLabel(m), l) : fmtLabel(m); };
-const adultTag = m => (m.isAdult ? _(", ") + "18+" : "");
+const is18 = m => !!m.isAdult || (m.genres || []).includes(ADULT);
+const adultTag = m => (is18(m) ? _(", ") + "18+" : "");
 const right = m => { const x = mins(m); return x ? `${hm(x)}${m.ov ? "*" : ""}` : "?"; };
 function tally(list = items()) {
   const t = { a: 0, m: 0, n: 0 }, c = { a: 0, m: 0, n: 0 }, left = { a: 0, m: 0, n: 0 };
@@ -50,5 +51,5 @@ function tally(list = items()) {
   return { t, c, u, left, done, drop, hid, part, vis: c.a + c.m + c.n, all: t.a + t.m + t.n, rem: left.a + left.m + left.n };
 }
 const KIND = { a: "Anime", m: "Manga", n: "Light novel" }, KINDS = { a: "Anime", m: "Manga", n: "Light novels" };
-const coverImg = (m, lazy = true) => (m.cover ? `<img src="${esc(m.cover)}" alt=""${lazy ? ' loading="lazy"' : ""} decoding="async">` : "");
+const coverImg = (m, lazy = true) => (m.cover ? `<img src="${esc(m.cover)}" alt=""${is18(m) ? ' class="ad"' : ""}${lazy ? ' loading="lazy"' : ""} decoding="async">` : "");
 const tint = m => (m.color ? ` style="background-color:${esc(m.color)}"` : "");

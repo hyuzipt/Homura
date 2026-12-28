@@ -11,12 +11,14 @@ function openImage() {
   <div class="opts"><div class="field"><span>${_`Layout`}</span>${seg("lay", "v", [["one", _`One image`], ["parts", _`Parts for AniList`]], S.imgMode)}<small id="layhelp"></small></div>
   <div class="field"><span>${_`Titles in`}</span>${seg("itl", "v", Object.entries(TITLES).map(([v, l]) => [v, _(l)]), S.tl)}</div>
   <div class="field"><span>${_`Other text in`}</span>${seg("ilg", "v", Object.entries(LANGS), lang())}</div></div>
+  ${shown(items()).some(is18) ? `<div class="field"><label class="chk"><input type="checkbox" id="iblur"${S.blurImg ? " checked" : ""}> ${_`Blur 18+ covers`}</label></div>` : ""}
   <div class="sact stick"><button type="button" class="btn primary" id="gen">${_`Make image`}</button></div>`, "wide");
   const help = () => $("#layhelp").textContent = S.imgMode === "one" ? _`Everything on one picture.` : _`Several panels that line up like a manga page in an AniList post, with the code to post them.`; help();
   onSeg("lay", v => { S.imgMode = v; save(); help(); });
   onSeg("itl", v => { S.tl = v; save(); relabel(); });
   onSeg("ilg", v => { S.lang = v; save(); relabel(); openImage(); });
   $$("#themes button").forEach(b => b.onclick = () => { S.imgTheme = b.dataset.themeId; save(); $$("#themes button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  const ib = $("#iblur"); if (ib) ib.onchange = () => { S.blurImg = ib.checked; save(); };
   $("#gen").onclick = makeImage;
   const on = $("#themes [aria-pressed=true]"); if (on) on.focus({ preventScroll: true });
 }

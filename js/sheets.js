@@ -132,6 +132,7 @@ function openSettings(focusName) {
   ${f(_`Accent color`, `<div class="inks" id="inks">${INKS.map((c, i) => `<button type="button" class="sw" data-ink="${i}" style="background:${c[1]}" aria-label="${_(c[0])}" aria-pressed="${S.ink === i}"></button>`).join("")}<label class="sw swc" title="${_`Pick any color`}" aria-pressed="${S.ink < 0}">${ic("drop")}<input type="color" id="cc" value="${esc(S.custom)}" aria-label="${_`Pick any color`}"></label></div>`, `<small>${_`Used for buttons, checks and the image.`}</small>`)}
   ${f(_`Titles you dropped on AniList`, seg("dropm", "v", Object.entries(DROPS).map(([v, l]) => [v, _(l)]), S.dropMode), `<small id="dmhelp"></small>`)}
   <div class="field"><label class="chk"><input type="checkbox" id="adult"${S.adult ? " checked" : ""}> ${_`Show 18+ titles`}</label><small>${_`Only turn this on if you're 18 or older. They show up in search, your AniList rows and their own genre.`}</small></div>
+  <div class="field"><label class="chk"><input type="checkbox" id="blur"${S.blur ? " checked" : ""}> ${_`Blur 18+ covers`}</label><small>${_`Only on the site. The image has its own option when you make it.`}</small></div>
   <h3 class="sub2">${_`Saving and backup`}</h3><p class="small">${storageNote()}</p>
   <div class="sact"><button type="button" class="btn sm" id="bex">${_`Save backup file`}</button><button type="button" class="btn sm" id="bim">${_`Load backup file`}</button><input type="file" id="bfile" accept="application/json,.json" hidden></div>
   <p class="small">${_`A backup has all your lists and settings, but never your AniList login.`}</p>
@@ -144,6 +145,7 @@ function openSettings(focusName) {
   onSeg("thm", v => { S.theme = v; save(); applyTheme(); });
   const dm = () => $("#dmhelp").textContent = _(DROP_HELP[S.dropMode]) + (S.user ? "" : " " + _`This needs AniList connected.`); dm();
   onSeg("dropm", v => { S.dropMode = v; save(); dm(); afterChange(); });
+  $("#blur").onchange = e => { S.blur = e.target.checked; save(); applyTheme(); };
   $("#adult").onchange = e => { S.adult = e.target.checked; save(); renderDiscover(); if (lastQ) runSearch(); syncAdd(); };
   const syncInk = () => $$("#inks .sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ink !== undefined ? +b.dataset.ink === S.ink : S.ink < 0)));
   $$("#inks [data-ink]").forEach(b => b.onclick = () => { S.ink = +b.dataset.ink; save(); applyTheme(); syncInk(); });

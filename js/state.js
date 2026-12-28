@@ -28,6 +28,7 @@ const cleanItem=i=>{
   if(+i.sd>0)o.sd=Math.round(+i.sd);
   if(i.pop!==undefined&&+i.pop>=0)o.pop=Math.round(+i.pop);
   if(+i.ad>0)o.ad=+i.ad;
+  if(i.isAdult)o.isAdult=true;
   if(i.rw){o.rw=1;o.at=+i.at>0?+i.at:Date.now();if(+i.rp0>=0&&i.rp0!==null)o.rp0=Math.round(+i.rp0);if(i.rs)o.rs=1}
   ["te","tr","tn"].forEach(k=>{if(typeof i[k]==="string")o[k]=i[k].slice(0,200)});
   return o;
@@ -39,7 +40,7 @@ const newList=(name,items=[])=>({id:uid(),name,items,sealed:0,created:Date.now()
 const ORDERS={custom:"Your own order",added:"Order you added them",type:"Anime, manga, then novels",popular:"Most popular first"};
 const TITLES={en:"English",romaji:"Romaji",native:"Original"};
 const jaUser=(navigator.language||"").toLowerCase().startsWith("ja");
-const DEF=()=>({v:2,inks2:1,lang:jaUser?"ja":"en",tl:jaUser?"native":"en",imgTheme:"light",name:"",year:defYear(),ink:0,custom:"#e6007e",theme:"system",user:"",avatar:"",hpd:2,spd:"avg",pgs:16,wpm:250,mode:"ANIME",gx:"Romance",imgMode:"one",alClient:"",token:"",tokenExp:0,alId:0,syncMode:"off",autoSync:false,dropMode:"dropped",adult:false,order:"custom",nu:null,listName:"",tag:"",lastSync:0,saved:0,lists:[],cur:null});
+const DEF=()=>({v:2,inks2:1,lang:jaUser?"ja":"en",tl:jaUser?"native":"en",imgTheme:"light",name:"",year:defYear(),ink:0,custom:"#e6007e",theme:"system",user:"",avatar:"",hpd:2,spd:"avg",pgs:16,wpm:250,mode:"ANIME",gx:"Romance",imgMode:"one",alClient:"",token:"",tokenExp:0,alId:0,syncMode:"off",autoSync:false,dropMode:"dropped",adult:false,blur:true,blurImg:true,order:"custom",nu:null,listName:"",tag:"",lastSync:0,saved:0,lists:[],cur:null});
 
 function normalize(r){
   const S=DEF();if(!r||typeof r!=="object")r={};
@@ -66,7 +67,7 @@ function normalize(r){
   if(["off","list","tag"].includes(r.syncMode))S.syncMode=r.syncMode;
   S.autoSync=!!r.autoSync;
   if(["dropped","completed","hidden","open"].includes(r.dropMode))S.dropMode=r.dropMode;
-  S.adult=r.adult===true;
+  S.adult=r.adult===true;S.blur=r.blur!==false;S.blurImg=r.blurImg!==false;
   if(ORDERS[r.order])S.order=r.order;
   S.nu=nuClean(r.nu);
   if(typeof r.listName==="string"&&r.listName.trim().length<=40)S.listName=r.listName.trim();

@@ -61,11 +61,11 @@ addEventListener("storage", e => {
   try { const r = JSON.parse(e.newValue); if (!r || r.v !== 2) return; const was = [S.user, S.mode, S.lang, S.tl].join(); S = normalize(r); if (was !== [S.user, S.mode, S.lang, S.tl].join()) { ucache.clear(); refreshAll(); } else { applyTheme(); renderHead(); lastKeys = new Set(); afterChange(); } } catch (x) {}
 });
 
-applyTheme(); translatePage(); retitle(); renderHead(); syncTabs(); renderPledge(); renderHello(); renderNotices(); renderDiscover();
+applyTheme(); translatePage(); retitle(); renderHead(); syncTabs(); renderPledge(); renderHello(); document.dispatchEvent(new Event("listchange")); renderDiscover();
 if (location.hash === "#next") setView("next", true);
 catchLogin();
 loadFromIDB().finally(() => { enrich(); syncAniList(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (view === "next" && Date.now() - alAt > MIN) nuRefresh(); else if (Date.now() - alAt > 5 * MIN) syncAniList(); });
 let today = new Date().toDateString();
-setInterval(() => { const d = new Date().toDateString(); if (d !== today) { today = d; renderPledge(); renderHello(); renderNotices(); } }, MIN);
+setInterval(() => { const d = new Date().toDateString(); if (d !== today) { today = d; renderPledge(); renderHello(); document.dispatchEvent(new Event("listchange")); } }, MIN);
 setTimeout(store.tidy, 20000);

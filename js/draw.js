@@ -35,11 +35,17 @@ function lenLong(m) {
 const metaText = (c, m, w) => { const x = mins(m), t = x ? _(", ") + hm(x) : "", rw = m.rw && (kind(m) === "a" ? _`Rewatch` : _`Reread`) + _(", ");
   if (rw) return fitFirst(c, [rw + lenLong(m) + t, rw + lenTxt(m) + t, rw + (lenTxt(m) || lenLong(m))], w);
   return fitFirst(c, [lenLong(m) + t, lenTxt(m) + t, lenTxt(m) || lenLong(m)].filter(Boolean), w); };
+function softCover(im) {
+  let from = im;
+  for (const [w, h] of [[120, 180], [30, 45], [11, 16], [40, 60], [240, 360]]) { const v = document.createElement("canvas"); v.width = w; v.height = h; const x = v.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, w, h); from = v; }
+  return from;
+}
 function paintCover(c, m, im, x, y, w, h, { dim = 0, grey = false, wash = "#fff" } = {}) {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.fillStyle = m.color || "#c9cdd4"; c.fillRect(x, y, w, h);
   if (im) {
     const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    if (S.blurImg && is18(m)) im = softCover(im);
     if (grey && "filter" in c) c.filter = "grayscale(1)";
     c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); if ("filter" in c) c.filter = "none";
   }

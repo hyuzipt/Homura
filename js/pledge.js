@@ -59,7 +59,7 @@ function renderDock() {
 }
 
 function touch() { cur().updated = Date.now(); save(); afterChange(); queueAutoSync(); }
-function afterChange() { if (applyOrder()) save(); renderPledge(); if (view === "next") renderNU(); renderHello(); renderNotices(); syncAdd(); refreshDetail(); queueFY(); }
+function afterChange() { if (applyOrder()) save(); renderPledge(); if (view === "next") renderNU(); renderHello(); document.dispatchEvent(new Event("listchange")); syncAdd(); refreshDetail(); queueFY(); }
 function sealedToast() { toast(_`This list is locked, so it can't change.`, { action: _`Duplicate to edit`, fn: dupCurrent }); }
 function addItem(k) {
   if (sealed()) return sealedToast();
