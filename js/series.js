@@ -56,11 +56,10 @@ function placePending(ready){
   const moved=out.some((x,i)=>x!==its[i]);L.items=out;return moved;
 }
 const KR={a:0,m:1,n:2};
-const kindSorted=list=>["a","m","n"].flatMap(k=>sortedBySeries(list.filter(i=>kind(i)===k)));
+const byKind=(list,fn=x=>x)=>["a","m","n"].flatMap(k=>fn(list.filter(i=>kind(i)===k)));
+const kindRange=(list,i)=>{const k=kind(list[i]);return[list.findIndex(x=>kind(x)===k),list.length-1-list.slice().reverse().findIndex(x=>kind(x)===k)]};
 function insertAt(list,it){
-  const r=KR[kind(it)],ordered=list.every((x,i)=>i===0||KR[kind(list[i-1])]<=KR[kind(x)]);
-  if(!ordered)return list.length;
-  let at=0;list.forEach((x,i)=>{if(KR[kind(x)]<=r)at=i+1});return at;
+  let at=0;list.forEach((x,i)=>{if(KR[kind(x)]<=KR[kind(it)])at=i+1});return at;
 }
 function popSorted(list){
   const g=seriesGroups(list),groups=new Map();
@@ -68,11 +67,11 @@ function popSorted(list){
   const top=arr=>Math.max(...arr.map(x=>x.it.pop||0));
   return[...groups.values()].sort((a,b)=>top(b)-top(a)||a[0].i-b[0].i).flatMap(arr=>arr.sort(bySd).map(x=>x.it));
 }
-const orderedBy=(mode,list)=>mode==="added"?list.slice().sort((a,b)=>(a.ad||0)-(b.ad||0)):mode==="type"?kindSorted(list):mode==="popular"?popSorted(list):list;
+const SORTS={added:l=>l.slice().sort((a,b)=>(a.ad||0)-(b.ad||0)),type:sortedBySeries,popular:popSorted};
+// always anime, manga, light novels, whatever the order is
 function applyOrder(L=cur()){
-  if(L.sealed||S.order==="custom")return false;
-  const next=orderedBy(S.order,L.items);
-  if(next.length!==L.items.length||next.every((x,i)=>x===L.items[i]))return false;
+  const next=byKind(L.items,L.sealed?undefined:SORTS[S.order]);
+  if(next.every((x,i)=>x===L.items[i]))return false;
   L.items=next;lastKeys=new Set(next.map(key));return true;
 }
 function setOrder(mode){
@@ -84,6 +83,7 @@ function setOrder(mode){
 function moveItem(from,to){
   const L=cur();if(L.sealed)return sealedToast();
   if(from===to||from<0||to<0||from>=L.items.length||to>=L.items.length)return;
+  const[lo,hi]=kindRange(L.items,from);to=Math.max(lo,Math.min(hi,to));if(to===from)return;
   if(S.order!=="custom"){S.order="custom";save();toast(_`Switched to your own order.`)}
   const[it]=L.items.splice(from,1);L.items.splice(to,0,it);lastKeys=new Set(L.items.map(key));touch();
 }

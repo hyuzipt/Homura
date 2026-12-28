@@ -37,7 +37,7 @@ const dedupe=a=>{const s=new Set();return a.filter(i=>{const k=key(i);if(s.has(k
 const taken=(lists,n,ex)=>lists.some(l=>l.id!==ex&&l.name.toLowerCase()===n.toLowerCase());
 const uniqIn=(lists,b)=>{b=b.trim().slice(0,34)||"Untitled";let n=b,k=2;while(taken(lists,n))n=`${b} ${k++}`;return n};
 const newList=(name,items=[])=>({id:uid(),name,items,sealed:0,created:Date.now(),updated:Date.now()});
-const ORDERS={custom:"Your own order",added:"Order you added them",type:"Anime, manga, then novels",popular:"Most popular first"};
+const ORDERS={custom:"Your own order",added:"Order you added them",type:"Series together",popular:"Most popular first"};
 const TITLES={en:"English",romaji:"Romaji",native:"Original"};
 const jaUser=(navigator.language||"").toLowerCase().startsWith("ja");
 const DEF=()=>({v:2,inks2:1,lang:jaUser?"ja":"en",tl:jaUser?"native":"en",imgTheme:"light",name:"",year:defYear(),ink:0,custom:"#e6007e",theme:"system",user:"",avatar:"",hpd:2,spd:"avg",pgs:16,wpm:250,mode:"ANIME",gx:"Romance",imgMode:"one",alClient:"",token:"",tokenExp:0,alId:0,syncMode:"off",autoSync:false,dropMode:"dropped",adult:false,blur:true,blurImg:true,order:"custom",nu:null,listName:"",tag:"",lastSync:0,saved:0,lists:[],cur:null});

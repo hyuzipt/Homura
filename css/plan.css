@@ -117,6 +117,8 @@ body.sealed .add:not(.on){opacity:.55}
 .plist{list-style:none;margin:10px 0 0;padding:0}
 .pi{display:grid;grid-template-columns:26px minmax(0,1fr) 40px;gap:6px;align-items:start;padding:9px 0;border-top:1px solid var(--line);background:var(--panel)}
 .plist.locked .pi{grid-template-columns:minmax(0,1fr)}
+.psec{padding:20px 0 8px;font-size:17px;font-weight:700}
+.psec span{font-weight:500;color:var(--soft)}
 .pi.ser{border-top-color:transparent;padding-top:0}
 .grip{display:grid;place-items:center;width:30px;height:34px;margin:-4px 0 0 -8px;padding:0;border:0;background:none;color:var(--soft);cursor:grab;touch-action:none}
 .grip:hover{color:var(--ink)}

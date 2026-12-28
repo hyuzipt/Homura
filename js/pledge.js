@@ -15,7 +15,7 @@ function cell(m) {
 function listRow(m, i, its, g, sl) {
   const k = esc(key(m)), t = esc(m.title), x = mins(m), f = doneFrac(m);
   const time = !x ? _`length unknown` : (f > 0 && f < 1 ? _`${hm(x * (1 - f))} left of ${hm(x)}` : hm(x)) + (m.ov ? "*" : "");
-  const same = i > 0 && g[i - 1] === g[i], cont = i < its.length - 1 && g[i + 1] === g[i];
+  const near = j => its[j] && g[j] === g[i] && kind(its[j]) === kind(m), same = near(i - 1), cont = near(i + 1);
   return `<li class="pi${same ? " ser" : ""}${cont ? " serc" : ""}">${sl ? "" : `<button type="button" class="grip" data-grip="${i}" aria-label="${esc(_`Move ${m.title}. Use the arrow keys or drag.`)}">${ic("grip")}</button>`}<div class="pm"><button type="button" class="pt" data-open="${k}">${t}</button><small>${esc(_("{0}, {1}", _(KIND[kind(m)]), lenTxt(m) || "?"))} <button type="button" class="tm" ${sl ? "disabled" : `data-time="${k}"`} title="${m.ov ? _`Your own estimate` : _`Adjust time`}">${esc(time)}</button>${S.order === "popular" && m.pop ? `<span>${_`, on ${shortNum(m.pop)} lists`}</span>` : ""}</small>${alBadge(m)}</div>${sl ? "" : `<button type="button" class="ib bare" data-remove="${k}" aria-label="${esc(_`Remove ${m.title}`)}" title="${_`Remove`}">${ic("x")}</button>`}</li>`;
 }
 function renderPledge() {
@@ -42,7 +42,7 @@ function renderPledge() {
     <div class="pact"><button type="button" class="btn primary" data-act="image"${n < GOAL ? " disabled" : ""}>${ic("image")}${_`Make image`}</button>${sl ? `<button type="button" class="btn" data-act="dup">${_`Duplicate to edit`}</button>` : `<button type="button" class="btn" data-act="seal"${n < GOAL ? " disabled" : ""}>${_`Lock list`}</button>`}</div>
     ${n ? `<div class="ptot">${total}</div>` : ""}
     ${n > 1 && !sl ? `<label class="ordl"><span>${_`Order`}</span><select id="ordsel">${Object.entries(ORDERS).map(([v, l]) => `<option value="${v}"${S.order === v ? " selected" : ""}>${_(l)}</option>`).join("")}</select></label>${S.order === "popular" ? `<p class="ordh">${noPop() ? _n(noPop(), "Waiting for AniList's numbers for {0} title. The order fixes itself when they arrive.", "Waiting for AniList's numbers for {0} titles. The order fixes itself when they arrive.") : _`By how many people have it on AniList. A series stays together, placed by its most popular title.`}</p>` : ""}` : ""}
-    ${n ? `<ul class="plist${sl ? " locked" : ""}" id="plist">${its.map((m, i) => listRow(m, i, its, g, sl)).join("")}</ul>` : ""}
+    ${n ? `<ul class="plist${sl ? " locked" : ""}" id="plist">${its.map((m, i) => (i && kind(its[i - 1]) === kind(m) ? "" : `<li class="psec">${_(KINDS[kind(m)])} <span>${its.filter(x => kind(x) === kind(m)).length}</span></li>`) + listRow(m, i, its, g, sl)).join("")}</ul>` : ""}
     ${n && loggedIn() && S.syncMode !== "off" ? `<button type="button" class="btn sync" data-act="alsync">${ic("refresh")}${_`Sync to AniList`}</button>` : ""}
   </div>`;
   $("#pledge").scrollTop = scroll;
@@ -108,18 +108,20 @@ document.addEventListener("pointerdown",e=>{
   e.preventDefault();
   const rows=$$(".pi",list),from=+g.dataset.grip,row=rows[from];if(!row)return;
   const box=$("#pledge");
-  drag={from,to:from,row,rows,rects:rows.map(r=>r.getBoundingClientRect()),y0:e.clientY,id:e.pointerId,h:row.getBoundingClientRect().height,box,sc0:box.scrollTop,g};
+  drag={range:kindRange(items(),from),from,to:from,row,rows,rects:rows.map(r=>r.getBoundingClientRect()),y0:e.clientY,id:e.pointerId,h:row.getBoundingClientRect().height,box,sc0:box.scrollTop,g};
   try{g.setPointerCapture(e.pointerId)}catch(err){}
   row.classList.add("drag");document.body.classList.add("dragging");rows.forEach(r=>{if(r!==row)r.classList.add("shift")});
 });
 document.addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag,br=d.box.getBoundingClientRect();
-  if(e.clientY<br.top+50)d.box.scrollTop-=10;else if(e.clientY>br.bottom-50)d.box.scrollTop+=10;
-  const scr=d.box.scrollTop-d.sc0,dy=e.clientY-d.y0+scr,r0=d.rects[d.from],center=r0.top+r0.height/2+dy;
+  const r0=d.rects[d.from],[lo,hi]=d.range,min=d.rects[lo].top-r0.top,max=d.rects[hi].bottom-r0.bottom,raw=()=>e.clientY-d.y0+d.box.scrollTop-d.sc0;
+  if(e.clientY<br.top+50&&raw()>min)d.box.scrollTop-=10;else if(e.clientY>br.bottom-50&&raw()<max)d.box.scrollTop+=10;
+  const dy=Math.max(min,Math.min(max,raw())),center=r0.top+r0.height/2+dy;
   d.row.style.transform=`translateY(${dy}px)`;
   let to=d.from;
-  d.rects.forEach((r,i)=>{const mid=r.top+r.height/2;if(i<d.from&&center<mid)to=Math.min(to,i);if(i>d.from&&center>mid)to=Math.max(to,i)});
+  d.rects.forEach((r,i)=>{if(i<lo||i>hi)return;const mid=r.top+r.height/2;if(i<d.from&&center<mid)to=Math.min(to,i);if(i>d.from&&center>mid)to=Math.max(to,i)});
+  if(dy<=min)to=lo;else if(dy>=max)to=hi;
   d.to=to;
   d.rows.forEach((r,i)=>{if(i===d.from)return;const sh=d.from<to&&i>d.from&&i<=to?-d.h:to<d.from&&i>=to&&i<d.from?d.h:0;r.style.transform=sh?`translateY(${sh}px)`:""});
 });
@@ -132,9 +134,9 @@ function endDrag(e){
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 document.addEventListener("keydown",e=>{
   const g=e.target.closest&&e.target.closest("[data-grip]");if(!g)return;
-  const i=+g.dataset.grip,to=e.key==="ArrowUp"?i-1:e.key==="ArrowDown"?i+1:e.key==="Home"?0:e.key==="End"?items().length-1:null;
+  const i=+g.dataset.grip,[lo,hi]=kindRange(items(),i),to=e.key==="ArrowUp"?i-1:e.key==="ArrowDown"?i+1:e.key==="Home"?lo:e.key==="End"?hi:null;
   if(to===null)return;e.preventDefault();
-  if(to<0||to>=items().length||to===i)return;
+  if(to<lo||to>hi||to===i)return;
   moveItem(i,to);requestAnimationFrame(()=>{const n=$(`#plist [data-grip="${to}"]`);if(n)n.focus()});
 });
 
