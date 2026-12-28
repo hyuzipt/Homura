@@ -13,7 +13,7 @@ You only get one year.
 ![Dependencies](https://img.shields.io/badge/dependencies-0-3a9d6e?style=flat-square)
 ![AniList](https://img.shields.io/badge/data-AniList-555?style=flat-square&logo=anilist&logoColor=white)
 
-**[Open Homura](https://hyuzipt.github.io/homura/)**
+**[Open Homura](https://hyuzipt.github.io/Homura/)**
 
 <img src="assets/preview.png" alt="A 2027 resolution in Homura, with the list on the right">
 
