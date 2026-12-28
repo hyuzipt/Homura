@@ -1,0 +1,68 @@
+.nu{max-width:1500px;padding:14px 32px 80px}
+.nubar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+.nulive{font-size:15px;color:var(--soft)}
+.nuhero{background:var(--show);color:var(--on);border-radius:14px;overflow:hidden}
+.nuhero :focus-visible{outline-color:var(--on)}
+.nuhero .in{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;padding:44px clamp(20px,4vw,52px) 32px}
+.nuhero.none{background:var(--panel);color:var(--ink);padding:56px clamp(20px,4vw,52px)}
+.nubox{perspective:1100px;padding-left:34px}
+.nubox .body{position:relative;width:218px;height:314px;transform-style:preserve-3d;transform:rotateY(30deg)}
+.nubox img,.noart{display:block;width:100%;height:100%;object-fit:cover;background:#0003}
+.nubox .side{position:absolute;top:0;right:100%;width:42px;height:100%;transform-origin:right;transform:rotateY(-90deg);background:color-mix(in srgb,var(--show) 60%,#000);color:#fff;display:flex;align-items:center;justify-content:center}
+.nubox .side span{writing-mode:vertical-rl;max-height:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1 var(--body)}
+.nubox.drop .body{animation:nupull .5s var(--ease)}
+@keyframes nupull{from{transform:translateY(60px) rotateY(78deg)}}
+.nuhero .name{font:700 clamp(19px,2.2vw,27px)/1.25 var(--body);max-width:40ch}
+.nuhero .ep{margin:10px 0 14px;font:700 clamp(40px,6vw,76px)/1.02 var(--body);letter-spacing:-.035em;overflow-wrap:anywhere}
+.nuhero .ep.words{font-size:clamp(28px,4vw,44px)}
+.nuhero .why{font-size:17px;max-width:58ch}
+.nuacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.nuacts .btn{border-color:var(--on)}
+.nuacts .btn:hover{background:var(--on);color:var(--show)}
+.nuacts .btn.main{background:var(--on);color:var(--show);font-size:17px;padding-inline:26px;min-height:50px}
+.nuacts .btn.main:hover{opacity:.88}
+.nureel{padding:0 clamp(20px,4vw,52px) 30px}
+.nureel p{margin-top:9px;font-weight:700;font-size:15px}
+.ticks{display:flex;gap:3px;height:22px;align-items:end}
+.ticks i{flex:1;min-width:2px;height:10px;border:1.5px solid currentColor}
+.ticks i.d{background:currentColor}
+.ticks i.c{height:22px;background:currentColor}
+.solid{height:12px;border:1.5px solid currentColor}
+.solid i{display:block;height:100%;min-width:3px;background:currentColor}
+.nusec{padding-top:42px}
+.nusec h2{font-size:23px}
+.nusec .sub{max-width:74ch;margin-top:4px;color:var(--soft)}
+.nushelf{display:flex;flex-wrap:wrap;gap:16px 5px;margin:8px 0 0;padding:0 14px;list-style:none;background:repeating-linear-gradient(transparent 0 262px,var(--board) 262px 290px,transparent 290px 306px)}
+.nushelf li{flex:none;display:flex;flex-direction:column;height:290px;padding-top:20px}
+.nushelf li.joined{margin-left:-5px}
+.spine{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;height:242px;padding:0;border:0;border-radius:2px 2px 0 0;overflow:hidden;background:var(--c);color:var(--t);transition:transform .18s var(--ease);box-shadow:inset -3px 0 0 #0002,inset 2px 0 0 #fff3}
+.spine:hover{transform:translateY(-6px)}
+.spine[aria-expanded=true]{transform:translateY(-18px)}
+.spine:focus-visible{outline-offset:-5px;outline-color:var(--t)}
+.spine img{flex:none;width:100%;height:50px;object-fit:cover;object-position:50% 22%}
+.spine span{flex:1;min-height:0;margin:8px 0 6px;overflow:hidden;writing-mode:vertical-rl;text-align:left;font-weight:700;font-size:13.5px;line-height:16px;overflow-wrap:anywhere}
+.spine em{flex:none;min-width:28px;margin-bottom:12px;padding:0 5px;background:var(--t);color:var(--c);font:700 14px/24px var(--body);text-align:center}
+.nushelf .tag{margin:3px auto 0;padding:0 4px;color:var(--ink);font-size:12.5px;font-weight:700;line-height:20px;white-space:nowrap}
+.nushelf .first .tag{background:var(--accent);color:var(--on-accent)}
+.joined .spine::before,.lead .spine::before{content:"";position:absolute;inset:50px 0 auto;height:5px;background:var(--t)}
+.pick{position:sticky;bottom:12px;z-index:3;display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:16px;padding:16px 20px;background:var(--paper);border-radius:12px;box-shadow:0 3px 16px rgba(0,0,0,.22)}
+.pick img{width:66px;height:96px;object-fit:cover}
+.pick h3{font:700 18px/1.3 var(--body)}
+.pick p{font-size:15px;color:var(--soft)}
+.pick .do{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:flex-end;align-items:center;max-width:400px}
+.nuempty{padding:40px 0;max-width:560px}
+.nuempty h2{font-size:28px}
+.nuempty p{margin:8px 0 20px}
+.nuhow{margin-top:48px;max-width:76ch}
+.nuhow summary{font-weight:700;cursor:pointer}
+.nuhow p{margin-top:10px;color:var(--soft)}
+@media(max-width:760px){
+  .nu{padding-inline:16px}
+  .nuhero .in{grid-template-columns:minmax(0,1fr);gap:20px;padding:24px 18px 20px}
+  .nubox{padding-left:22px}.nubox .body{width:124px;height:178px}.nubox .side{width:28px}.nubox .side span{font-size:12px;max-height:160px}
+  .nureel{padding:0 18px 22px}.ticks{gap:2px}
+  .nuacts .btn{flex:1 1 auto}.nuacts .btn.main{flex-basis:100%}
+  .nushelf{padding-inline:8px}
+  .pick{grid-template-columns:50px minmax(0,1fr);gap:12px;padding:14px}.pick img{width:50px;height:72px}
+  .pick .do{grid-column:1/-1;justify-content:flex-start;max-width:none}
+}

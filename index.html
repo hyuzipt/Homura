@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homura</title>
+<meta name="description" content="Pick the anime, manga and light novels you keep putting off, turn them into a New Year's resolution image, and follow your progress with AniList.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="tc" content="#ffffff">
+<meta property="og:title" content="Homura">
+<meta property="og:description" content="Your anime, manga and light novel resolution for the year, as one image.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://hyuzipt.github.io/homura/assets/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://graphql.anilist.co" crossorigin>
+<link rel="preconnect" href="https://s4.anilist.co">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/plan.css">
+<link rel="stylesheet" href="css/dialogs.css">
+<link rel="stylesheet" href="css/nextup.css">
+<script>try{const t=(JSON.parse(localStorage.getItem("hyuzi-resolution-v2"))||{}).theme;document.documentElement.dataset.theme=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}catch(e){}</script>
+<script defer src="js/config.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/lang-ja.js"></script>
+<script defer src="js/util.js"></script>
+<script defer src="js/api.js"></script>
+<script defer src="js/nextup.js"></script>
+<script defer src="js/state.js"></script>
+<script defer src="js/media.js"></script>
+<script defer src="js/progress.js"></script>
+<script defer src="js/series.js"></script>
+<script defer src="js/discover.js"></script>
+<script defer src="js/pledge.js"></script>
+<script defer src="js/hello.js"></script>
+<script defer src="js/sheets.js"></script>
+<script defer src="js/account.js"></script>
+<script defer src="js/draw.js"></script>
+<script defer src="js/themes.js"></script>
+<script defer src="js/image.js"></script>
+<script defer src="js/image-sheet.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11a6 6 0 01-12 0c0-4.4 6-11 6-11z"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 9 6 9 6a17 17 0 01-3.1 3.6M6.6 6.7C4.2 8.3 3 12 3 12s4 6 9 6a9 9 0 004.4-1.1M9.9 9.9a3 3 0 004.2 4.2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0014.3 4.9L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <a class="logo" href="./" data-view="plan"><img src="assets/icon.png" alt="" width="36" height="36">Homura</a>
+  <nav class="nav" aria-label="Pages" data-t-label="Pages">
+    <button type="button" data-view="plan" aria-current="page" data-t>Resolution</button>
+    <button type="button" data-view="next" aria-current="false" data-t>Next up</button>
+  </nav>
+  <div class="net" id="net" role="status" hidden></div>
+  <div class="acts">
+    <button type="button" class="acct" id="btnUser" data-act="user"></button>
+    <button type="button" class="ib bare" id="btnSet" data-act="settings" aria-label="Settings" data-t-label="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+
+<div class="plan" id="plan">
+  <main>
+    <section class="hello" id="hello" hidden></section>
+    <div class="finder">
+      <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search AniList" data-t-label="Search AniList"><button type="button" class="ib bare" id="clr" aria-label="Clear search" data-t-label="Clear search" hidden><svg class="ic"><use href="#i-x"/></svg></button></label>
+      <div class="tabs" id="tabs" role="group" aria-label="Type" data-t-label="Type">
+        <button type="button" class="tab" data-mode="ANIME" data-t>Anime</button>
+        <button type="button" class="tab" data-mode="MANGA" data-t>Manga</button>
+        <button type="button" class="tab" data-mode="NOVEL" data-t>Light novels</button>
+      </div>
+    </div>
+    <div id="rows"></div>
+    <section class="row" id="res" hidden><div class="rh"><h2 id="rtitle"></h2><span class="sub" id="rsub"></span></div><div class="grid" id="results"></div></section>
+  </main>
+  <aside class="pledge" id="pledge" aria-label="Your list" data-t-label="Your list"></aside>
+</div>
+<div class="nu" id="nu" hidden></div>
+
+<button type="button" class="dock" id="dock" data-act="drawer" aria-label="Open your list" data-t-label="Open your list"></button>
+<div class="scrim" id="scrim"></div>
+<dialog id="dlg" aria-label="Panel"><div class="dwrap" id="dwrap"><div class="sheet" id="sheet"></div></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">Homura needs JavaScript to run.</p></noscript>
+</body>
+</html>
