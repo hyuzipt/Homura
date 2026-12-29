@@ -1,9 +1,9 @@
 "use strict";
 
-// score = finish (0-40) + invested (0-20) + momentum (0-25) + quality (0-15) - rewatch (10)
+// score = finish (0-40) + invested (0-20) + momentum (0-25) + quality (0-15) - rewatch (10) + priority (30)
 const NU_DAY=DAY,NU_SKIP=12;
 var view="plan",nuKind="a",nuDone=null,nuOpen=null,nuLast="",nuPace={},nuPaceFor="",nuSyncedAt=0,nuErr="";
-function nuDef(){return{ov:{},pin:{a:null,m:null},skip:{a:[],m:[]},off:[],seen:{},day:{d:"",a:{n:0,f:0},m:{n:0,f:0}},tab:"a"}}
+function nuDef(){return{ov:{},pin:{a:null,m:null},skip:{a:[],m:[]},off:[],prio:[],seen:{},day:{d:"",a:{n:0,f:0},m:{n:0,f:0}},tab:"a"}}
 function nuClean(o){
   const r=nuDef();if(!o||typeof o!=="object")return r;
   const K=/^(ANIME|MANGA)\d+$/,num=v=>Number.isFinite(+v)&&v!==null&&v!==""?+v:null;
@@ -15,6 +15,7 @@ function nuClean(o){
   });
   if(o.day&&typeof o.day.d==="string")r.day.d=o.day.d;
   if(Array.isArray(o.off))r.off=[...new Set(o.off.filter(k=>K.test(k)))];
+  if(Array.isArray(o.prio))r.prio=[...new Set(o.prio.filter(k=>K.test(k)))];
   if(o.seen&&typeof o.seen==="object")Object.keys(o.seen).forEach(k=>{if(K.test(k)&&num(o.seen[k])!==null)r.seen[k]=+o.seen[k]});
   if(o.tab==="m")r.tab="m";
   return r;
@@ -35,7 +36,7 @@ function nuShow(i){
   const since=[inf&&inf.u?(Date.now()/1000-inf.u)/86400:1e9,o&&o.t?(Date.now()-o.t)/NU_DAY:1e9];
   const col=/^#[0-9a-f]{6}$/i.test(i.color||"")?i.color:"#e6007e";
   return{i,k,a,unitW,total,p,alP,per,unk:!total,title:i.title,img:i.cover||"",big:i.cover?bigCover(i.cover):"",color:col,ink:nuInk(col),
-    rewatch:!!i.rw||(!!inf&&inf.st==="REPEATING"),idle:Math.max(0,Math.min(...since)),avg:i.score||0,fin:!!total&&p>=total,sd:i.sd||99999999};
+    rewatch:!!i.rw||(!!inf&&inf.st==="REPEATING"),idle:Math.max(0,Math.min(...since)),avg:i.score||0,fin:!!total&&p>=total,prio:NU().prio.includes(k),sd:i.sd||99999999};
 }
 function nuInk(c){const l=[1,3,5].map(j=>{let v=parseInt(c.slice(j,j+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),y=.2126*l[0]+.7152*l[1]+.0722*l[2];return 1.05/(y+.05)>=(y+.05)/.05?"#ffffff":"#000000"}
 const nuLeft=s=>Math.max(0,s.total-s.p);
@@ -43,25 +44,42 @@ const nuUnit=s=>s.unitW==="film"?"episode":s.unitW;
 function nuParts(s){
   const hrs=nuLeft(s)*s.per/60,share=s.total?s.p/s.total:0;
   return{finish:s.unk?10:40*Math.pow(.5,hrs/3),invested:s.unk?(s.p?10:0):20*Math.min(1,share),momentum:25*Math.pow(.5,s.idle/5),
-    quality:s.avg?15*Math.min(1,Math.max(0,(s.avg-60)/30)):5,rewatch:s.rewatch?-10:0};
+    quality:s.avg?15*Math.min(1,Math.max(0,(s.avg-60)/30)):5,rewatch:s.rewatch?-10:0,priority:s.prio||s.lift?30:0};
 }
 const nuScore=s=>Object.values(nuParts(s)).reduce((a,b)=>a+b,0);
 function nuPoints(s){
   const p=nuParts(s),r=Math.round,a=s.a;
-  const bits=[[p.finish,_`close to the end`],[p.invested,a?_`already watched`:_`already read`],[p.momentum,a?_`watched recently`:_`read recently`],[p.quality,_`AniList score`],[p.rewatch,a?_`rewatch`:_`reread`]]
+  const bits=[[p.finish,_`close to the end`],[p.invested,a?_`already watched`:_`already read`],[p.momentum,a?_`watched recently`:_`read recently`],[p.quality,_`AniList score`],[p.rewatch,a?_`rewatch`:_`reread`],[p.priority,s.prio?_`priority`:_`a later part is a priority`]]
     .filter(b=>r(b[0])!==0).map(b=>`${b[1]} ${b[0]>0?"+":""}${r(b[0])}`);
   return _`${r(nuScore(s))} points: ${bits.join(_(", "))}`;
+}
+const prioText=k=>NU().prio.includes(k)?_`Remove priority`:_`Make it a priority`;
+function togglePrio(k){
+  const i=items()[inList(k)];if(!i)return;
+  const st=NU(),snap=JSON.stringify(st),t=nuTab(i),on=!st.prio.includes(k),was=nuKind;let first=null;
+  st.prio=st.prio.filter(x=>x!==k);
+  if(on){
+    st.prio.push(k);st.off=st.off.filter(x=>x!==k);
+    nuKind=t;const q=nuQueue();nuKind=was;const up=[k];for(let p=q.par[k];p;p=q.par[p]){up.push(p);first=p}
+    st.skip[t]=st.skip[t].filter(x=>!up.includes(x[0]));
+  }
+  save();nextIdx=0;afterChange();
+  const f=first&&nuByKey(first);
+  toast(!on?_`${i.title} isn't a priority anymore.`:f?_`${i.title} is a priority. ${f.title} comes before it, so that moved up too.`:_`${i.title} is a priority now.`,{action:_`Undo`,fn:()=>{S.nu=nuClean(JSON.parse(snap));save();afterChange()}});
 }
 const nuSkipped=()=>NU().skip[nuKind].filter(x=>Date.now()-x[1]<NU_SKIP*36e5).map(x=>x[0]);
 function nuQueue(){
   const st=NU(),mine=items().filter(i=>nuTab(i)===nuKind);
   const done=mine.filter(i=>stateOf(i)!=="open"),open=mine.filter(i=>stateOf(i)==="open").map(nuShow);
   const out=open.filter(s=>st.off.includes(s.k)),act=open.filter(s=>!st.off.includes(s.k)),fin=act.filter(s=>s.fin);
-  const pool=act.filter(s=>!s.fin).sort((a,b)=>nuScore(b)-nuScore(a)||a.i.id-b.i.id);
+  const pool=act.filter(s=>!s.fin);
   const g=seriesGroups(pool.map(s=>s.i)),grp=new Map(),par={};
   pool.forEach((s,j)=>{if(!grp.has(g[j]))grp.set(g[j],[]);grp.get(g[j]).push(s)});
   grp.forEach(arr=>{arr.slice().sort((a,b)=>a.sd-b.sd||a.i.id-b.i.id).forEach((s,j,l)=>{if(j&&s.p===0)par[s.k]=l[j-1].k})});
   const pin=st.pin[nuKind];delete par[pin];
+  const by=new Map(pool.map(s=>[s.k,s]));
+  pool.filter(s=>s.prio).forEach(s=>{for(let k=par[s.k];k;k=par[k])by.get(k).lift=true});
+  pool.sort((a,b)=>nuScore(b)-nuScore(a)||a.i.id-b.i.id);
   const sk=nuSkipped(),rank=s=>s.k===pin?-1:sk.indexOf(s.k)+1;
   const heads=pool.filter(s=>!par[s.k]).sort((a,b)=>rank(a)-rank(b)),go=[],seen=new Set();
   const put=s=>{if(seen.has(s.k))return;seen.add(s.k);go.push(s);pool.filter(x=>par[x.k]===s.k).sort((a,b)=>a.sd-b.sd).forEach(put)};
@@ -75,6 +93,7 @@ function nuReconcile(){
   Object.keys(st.ov).forEach(k=>{const i=items().find(x=>key(x)===k);if(!i){delete st.ov[k];ch=true;return}
     const s=nuShow(i),o=st.ov[k];if(alSig&&(s.alP>=o.p||s.alP<o.base)){delete st.ov[k];ch=true}});
   const n0=st.off.length;st.off=st.off.filter(k=>keys.has(k));if(st.off.length!==n0)ch=true;
+  const p0=st.prio.length;st.prio=st.prio.filter(k=>{const i=items().find(x=>key(x)===k);return i&&!(alSig&&stateOf(i)!=="open")});if(st.prio.length!==p0)ch=true;
   ["a","m"].forEach(t=>{if(st.pin[t]&&!keys.has(st.pin[t])){st.pin[t]=null;ch=true}
     const s0=st.skip[t].length;st.skip[t]=st.skip[t].filter(x=>keys.has(x[0])&&Date.now()-x[1]<NU_SKIP*36e5);if(st.skip[t].length!==s0)ch=true});
   if(alSig){
@@ -126,11 +145,11 @@ const nuPanelOf=(s,name,ep,why,acts,reel="")=>`<section class="nuhero" style="--
 function nuHeroHTML(s,q){
   const pinned=NU().pin[nuKind]===s.k,mark={film:_`I watched it`,episode:_`I watched episode ${s.p+1}`,chapter:_`I read chapter ${s.p+1}`,volume:_`I read volume ${s.p+1}`}[s.unitW];
   return nuPanelOf(s,s.title,nuNext(s),(pinned?_`You put this one first.`+" ":"")+nuWhy(s)+" "+_`${Math.round(nuScore(s))} points.`,
-    nuBtn("done",s.k,mark,"main")+(q.heads.length>1?nuBtn("skip",s.k,s.a?_`Watch something else`:_`Read something else`):"")+(pinned?"":nuBtn("pin",s.k,_`Keep this first`)),nuReel(s));
+    nuBtn("done",s.k,mark,"main")+(q.heads.length>1?nuBtn("skip",s.k,s.a?_`Watch something else`:_`Read something else`):"")+(pinned?"":nuBtn("pin",s.k,_`Keep this first`))+nuBtn("prio",s.k,prioText(s.k)),nuReel(s));
 }
 function nuSpine(s,tag,cls=""){
   const r=s.unk?0:nuLeft(s),w=s.unk?52:Math.round(Math.min(116,Math.max(52,46+r*1.1))),lines=Math.floor((w-12)/16)*16;
-  return `<li class="${cls}" style="width:${w}px"><button type="button" class="spine" style="--c:${s.color};--t:${s.ink}" data-nu="open" data-k="${esc(s.k)}" title="${esc(s.title)}" aria-expanded="${nuOpen===s.k}" aria-label="${esc([s.title,s.unk?nuNext(s):_`${nuPl(r,nuUnit(s))} left`,tag].join(_(", ")))}">${nuPic(s.img,s.i)}<span style="max-width:${s.unk?32:lines}px">${esc(s.title)}</span>${s.unk||s.fin?"":`<em>${r>999?"999+":r}</em>`}</button><div class="tag" aria-hidden="true">${esc(tag)}</div></li>`;
+  return `<li class="${cls}" style="width:${w}px"><button type="button" class="spine" style="--c:${s.color};--t:${s.ink}" data-nu="open" data-k="${esc(s.k)}" title="${esc(s.title)}" aria-expanded="${nuOpen===s.k}" aria-label="${esc([s.title,...(s.prio?[_`priority`]:[]),s.unk?nuNext(s):_`${nuPl(r,nuUnit(s))} left`,tag].join(_(", ")))}">${nuPic(s.img,s.i)}<span style="max-width:${s.unk?32:lines}px">${esc(s.title)}</span>${s.prio?ic("flag"):""}${s.unk||s.fin?"":`<em>${r>999?"999+":r}</em>`}</button><div class="tag" aria-hidden="true">${esc(tag)}</div></li>`;
 }
 function nuShelf(title,sub,list,q,info){
   if(!list.length)return"";const o=list.find(x=>x.s.k===nuOpen);
@@ -140,6 +159,7 @@ function nuPanel(s,lines,q){
   const b=[],k=s.k,st=NU(),off=st.off.includes(k),isUp=q.go[0]===s&&!nuDone;
   if(!s.doneFor&&!s.fin&&!off&&!isUp)b.push(nuBtn("pin",k,s.a?_`Watch this first`:_`Read this first`,"sm primary"));
   if(isUp&&st.pin[nuKind]===k)b.push(nuBtn("unpin",k,_`Stop keeping it first`,"sm"));
+  if(!s.doneFor&&!s.fin)b.push(nuBtn("prio",k,prioText(k),"sm"));
   if(!s.doneFor){if(off)b.push(nuBtn("putback",k,_`Put back on the shelf`,"sm"));else if(!s.fin)b.push(nuBtn("leave",k,_`Leave it out`,"sm"))}
   if(st.ov[k])b.push(nuBtn("reset",k,_`Clear what I marked here`,"lk"));
   b.push(`<button type="button" class="lk" data-open="${esc(k)}">${_`Details`}</button>`);
@@ -181,7 +201,7 @@ function renderNU(){
     +nuShelf(_`Left out`,_`They stay on your resolution, just not on this shelf.`,q.out.map(s=>({s,tag:`${s.p}/${s.total||"?"}`})),q,x=>[nuProgress(x.s)])
     +nuShelf(_`Finished here`,_`AniList doesn't say these are completed yet. Mark them there and they count for your resolution.`,q.fin.map(s=>({s,tag:_`Done`})),q,x=>[nuProgress(x.s)])
     +nuShelf(_`Done for your resolution`,"",q.done.map(i=>{const s=nuShow(i);s.doneFor=1;return{s,tag:{dropped:_`Dropped`,hidden:_`Hidden`}[stateOf(i)]||_`Done`}}),q,x=>[{dropped:_`You dropped this on AniList, and it counts as tried.`,hidden:_`You dropped this on AniList, and it's hidden from your resolution.`}[stateOf(x.s.i)]||_`AniList says you finished it.`])
-    +`<details class="nuhow"><summary>${_`How this picks`}</summary><p>${_`Every title you haven't finished gets points, and the most points goes first: up to 40 for how close it is to the end, 20 for how far in you are, 25 for how recently you watched or read it, and 15 for its AniList score. Rewatches lose 10. Series stay together in release order.`}</p><p>${_`“Something else” moves a title to the back for 12 hours. Progress comes from AniList every minute while this page is open. What you mark here stays in this browser until AniList catches up.`}</p></details>`;
+    +`<details class="nuhow"><summary>${_`How this picks`}</summary><p>${_`Every title you haven't finished gets points, and the most points goes first: up to 40 for how close it is to the end, 20 for how far in you are, 25 for how recently you watched or read it, and 15 for its AniList score. Rewatches lose 10, and anything you make a priority gets 30 more. Series stay together in release order.`}</p><p>${_`“Something else” moves a title to the back for 12 hours. Progress comes from AniList every minute while this page is open. What you mark here stays in this browser until AniList catches up.`}</p></details>`;
   nuLive();
   const box=root.querySelector(".nubox");if(box&&top&&!nuDone&&nuLast!==top.k)box.classList.add("drop");
   nuLast=nuDone?"":top?top.k:"";
@@ -217,6 +237,7 @@ document.addEventListener("click",e=>{
     case"next":nuDone=null;scrollTo({top:0});break;
     case"open":nuOpen=nuOpen===k?null:k;break;
     case"pin":if(!s)return;nuDone=null;nuOpen=null;st.pin[t]=k;st.skip[t]=st.skip[t].filter(x=>x[0]!==k);st.off=st.off.filter(x=>x!==k);save();toast(_`${s.title} stays first until you pick something else.`);scrollTo({top:0});break;
+    case"prio":return togglePrio(k);
     case"unpin":if(st.pin[t]===k)st.pin[t]=null;save();break;
     case"skip":if(st.pin[t]===k)st.pin[t]=null;st.skip[t]=st.skip[t].filter(x=>x[0]!==k&&Date.now()-x[1]<NU_SKIP*HOUR).concat([[k,Date.now()]]);save();break;
     case"leave":if(!s)return;if(!st.off.includes(k))st.off.push(k);if(st.pin[t]===k)st.pin[t]=null;save();toast(_`Left out ${s.title}.`,undo);break;

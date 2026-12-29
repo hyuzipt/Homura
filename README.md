@@ -24,7 +24,7 @@ You only get one year.
 - **Resolution image**: 11 themes, as one picture or as panels that line up in an AniList post
 - **Follows your progress**: connect your AniList username and it counts what you've finished, dropped or started
 - **Rewatches**: add something you've already finished, and it starts from zero again
-- **Next up**: picks the one episode or chapter to go through next
+- **Next up**: picks the one episode or chapter to go through next, and you can mark titles as a priority
 - **Puts your list on AniList**: as a custom list or a tag in your notes, if you log in
 - **English and Japanese**: with titles in English, romaji or the original
 

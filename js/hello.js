@@ -3,14 +3,15 @@
 let helloHidden = false, nextIdx = 0;
 try { helloHidden = sessionStorage.getItem("hello-hide") === "1"; } catch (e) {}
 function watchNext() {
-  const its = items(), g = seriesGroups(its), first = new Map(), lastDone = new Map();
+  const its = items(), g = seriesGroups(its), pr = new Set(its.map((m, i) => NU().prio.includes(key(m)) && stateOf(m) === "open" ? g[i] : null)), first = new Map(), lastDone = new Map();
   its.forEach((m, i) => { if (stateOf(m) !== "open") { if (!first.has(g[i]) && alDone.has(key(m))) lastDone.set(g[i], m); return; } if (!first.has(g[i])) first.set(g[i], i); });
   return [...first.entries()].map(([gid, i]) => {
     const m = its[i], f = doneFrac(m), inf = alInfo.get(key(m)) || {}, left = minsLeft(m), prev = lastDone.get(gid);
-    return { m, r: f > 0 && inf.st !== "DROPPED" && inf.st !== "PAUSED" ? 0 : inf.st === "PAUSED" ? 1 : prev ? 2 : 3, left, prev };
-  }).sort((a, b) => a.r - b.r || (a.left || 1e9) - (b.left || 1e9)).map((x, i, arr) => {
+    return { m, pr: pr.has(gid) ? 0 : 1, r: f > 0 && inf.st !== "DROPPED" && inf.st !== "PAUSED" ? 0 : inf.st === "PAUSED" ? 1 : prev ? 2 : 3, left, prev };
+  }).sort((a, b) => a.pr - b.pr || a.r - b.r || (a.left || 1e9) - (b.left || 1e9)).map((x, i, arr) => {
     const t = x.left ? hm(x.left) : _`unknown length`, pt = progTxt(x.m);
-    x.why = x.r === 0 && pt ? _`You're ${pt}, with about ${t} to go.` : x.r === 1 ? _`You paused this with about ${t} left.` : x.r === 2 ? _`It follows ${x.prev.title}. About ${t}.` : i === arr.findIndex(y => y.r === 3) ? _`The quickest one you haven't started, at about ${t}.` : _`Not started yet. About ${t}.`;
+    x.why = x.r === 0 && pt ? _`You're ${pt}, with about ${t} to go.` : x.r === 1 ? _`You paused this with about ${t} left.` : x.r === 2 ? _`It follows ${x.prev.title}. About ${t}.` : x.pr && i === arr.findIndex(y => y.r === 3) ? _`The quickest one you haven't started, at about ${t}.` : _`Not started yet. About ${t}.`;
+    if (NU().prio.includes(key(x.m))) x.why = _`One of your priorities.` + " " + x.why;
     return x;
   });
 }

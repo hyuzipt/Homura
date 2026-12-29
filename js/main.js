@@ -1,7 +1,7 @@
 "use strict";
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-add],[data-open],[data-remove],[data-time],[data-rw],[data-more],[data-refresh],[data-genre],[data-addall],[data-act],[data-retry],[data-scroll],[data-mode],[data-close]"); if (!t) return;
+  const t = e.target.closest("[data-add],[data-open],[data-remove],[data-time],[data-rw],[data-prio],[data-more],[data-refresh],[data-genre],[data-addall],[data-act],[data-retry],[data-scroll],[data-mode],[data-close]"); if (!t) return;
   const d = t.dataset;
   if (d.close !== undefined) return closeSheet();
   if (d.more !== undefined) return morePaged(d.more);
@@ -13,6 +13,7 @@ document.addEventListener("click", e => {
   if (d.open !== undefined) return openDetails(d.open);
   if (d.remove !== undefined) return removeItem(d.remove);
   if (d.time !== undefined) return openTime(d.time);
+  if (d.prio !== undefined) return togglePrio(d.prio);
   if (d.rw !== undefined) return toggleRw(d.rw);
   if (d.retry !== undefined) return d.retry === "search" ? runSearch() : LOAD[d.retry] && LOAD[d.retry]();
   if (d.scroll !== undefined) { const sh = $("#sh-" + d.scroll); if (sh) sh.scrollBy({ left: +d.dir * sh.clientWidth * .85, behavior: calm.matches ? "auto" : "smooth" }); return; }

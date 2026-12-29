@@ -19,7 +19,7 @@ const plain = h => { const d = new DOMParser().parseFromString(String(h || "").r
 const rwBtn = it => (it.rw ? (kind(it) === "a" ? _`Don't count as a rewatch` : _`Don't count as a reread`) : kind(it) === "a" ? _`Make it a rewatch` : _`Make it a reread`);
 function detailActions(m) {
   const k = esc(key(m)), on = inList(key(m)) > -1 && !sealed();
-  return `<button type="button" class="btn wide" data-add="${k}"></button>${on && (seenBefore(key(m)) || items()[inList(key(m))].rw) ? `<button type="button" class="btn" data-rw="${k}">${ic("refresh")}${rwBtn(items()[inList(key(m))])}</button>` : ""}${on ? `<button type="button" class="btn" data-time="${k}">${ic("clock")}${_`Adjust time`}</button>` : ""}<a class="lk" href="${esc(m.url)}" target="_blank" rel="noopener">${_`Open on AniList`}</a>`;
+  return `<button type="button" class="btn wide" data-add="${k}"></button>${inList(key(m)) > -1 && stateOf(items()[inList(key(m))]) === "open" ? `<button type="button" class="btn" data-prio="${k}">${ic("flag")}${prioText(key(m))}</button>` : ""}${on && (seenBefore(key(m)) || items()[inList(key(m))].rw) ? `<button type="button" class="btn" data-rw="${k}">${ic("refresh")}${rwBtn(items()[inList(key(m))])}</button>` : ""}${on ? `<button type="button" class="btn" data-time="${k}">${ic("clock")}${_`Adjust time`}</button>` : ""}<a class="lk" href="${esc(m.url)}" target="_blank" rel="noopener">${_`Open on AniList`}</a>`;
 }
 function refreshDetail() { const a = $("#sheet #dact"); if (!a || !dlg.open) return; const m = find(a.dataset.k); if (!m) return; a.innerHTML = detailActions(m); syncAdd(a); }
 function openDetails(k) {
