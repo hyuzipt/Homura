@@ -35,10 +35,25 @@ function lenLong(m) {
 const metaText = (c, m, w) => { const x = mins(m), t = x ? _(", ") + hm(x) : "", rw = m.rw && (kind(m) === "a" ? _`Rewatch` : _`Reread`) + _(", ");
   if (rw) return fitFirst(c, [rw + lenLong(m) + t, rw + lenTxt(m) + t, rw + (lenTxt(m) || lenLong(m))], w);
   return fitFirst(c, [lenLong(m) + t, lenTxt(m) + t, lenTxt(m) || lenLong(m)].filter(Boolean), w); };
+// three box blurs, close to a gaussian. Safari has no canvas filter
+function boxBlur(d, w, h, r) {
+  const t = new Uint8ClampedArray(d.length), n = 2 * r + 1, at = (v, max) => Math.min(max, Math.max(0, v));
+  const pass = (src, out, len, rows, step, row) => {
+    for (let j = 0; j < rows; j++) for (let k = 0; k < 4; k++) {
+      const o = j * row + k; let sum = 0;
+      for (let i = -r; i <= r; i++) sum += src[o + at(i, len - 1) * step];
+      for (let i = 0; i < len; i++) { out[o + i * step] = sum / n; sum += src[o + at(i + r + 1, len - 1) * step] - src[o + at(i - r, len - 1) * step]; }
+    }
+  };
+  for (let i = 0; i < 3; i++) { pass(d, t, w, h, 4, w * 4); pass(t, d, h, w, w * 4, 4); }
+}
+const softs = new WeakMap();
 function softCover(im) {
-  let from = im;
-  for (const [w, h] of [[120, 180], [30, 45], [11, 16], [40, 60], [240, 360]]) { const v = document.createElement("canvas"); v.width = w; v.height = h; const x = v.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, w, h); from = v; }
-  return from;
+  if (softs.has(im)) return softs.get(im);
+  const w = 240, h = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth)), v = document.createElement("canvas"); v.width = w; v.height = h;
+  const x = v.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h); boxBlur(px.data, w, h, 15); x.putImageData(px, 0, 0);
+  softs.set(im, v); return v;
 }
 function paintCover(c, m, im, x, y, w, h, { dim = 0, grey = false, wash = "#fff" } = {}) {
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
