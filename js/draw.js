@@ -50,9 +50,9 @@ function boxBlur(d, w, h, r) {
 const softs = new WeakMap();
 function softCover(im) {
   if (softs.has(im)) return softs.get(im);
-  const w = 240, h = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth)), v = document.createElement("canvas"); v.width = w; v.height = h;
+  const w = 480, h = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth)), v = document.createElement("canvas"); v.width = w; v.height = h;
   const x = v.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, w, h);
-  const px = x.getImageData(0, 0, w, h); boxBlur(px.data, w, h, 15); x.putImageData(px, 0, 0);
+  const px = x.getImageData(0, 0, w, h); boxBlur(px.data, w, h, 14); x.putImageData(px, 0, 0);
   softs.set(im, v); return v;
 }
 function paintCover(c, m, im, x, y, w, h, { dim = 0, grey = false, wash = "#fff" } = {}) {
@@ -83,8 +83,9 @@ function caption(c, m, x, y, w, h, F, { ink, soft, align = "left", weight = 700,
 }
 function overlay(c, m, x, y, w, h, F, { pad = w * .054, size = w * .104, face = F.b, lift = 0 } = {}) {
   const ts = Math.round(Math.max(22, size)), lh = Math.round(ts * 1.2), ms = Math.round(Math.max(17, size * .78));
-  c.font = `700 ${ts}px ${face}`; const tl = wrap(c, m.title, w - 2 * pad, 2), fh = tl.length * lh + ms * 3.2 + lift, top = y + h - fh - w * .15, g = c.createLinearGradient(0, top, 0, y + h);
-  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.35, "rgba(0,0,0,.72)"); g.addColorStop(1, "rgba(0,0,0,.92)"); c.fillStyle = g; c.fillRect(x, top, w, y + h - top);
+  c.font = `700 ${ts}px ${face}`; const tl = wrap(c, m.title, w - 2 * pad, 2), fh = tl.length * lh + ms * 2.4 + lift, H = Math.min(h, fh + w * .6), top = y + h - H, full = Math.min(1, (H - fh) / H * 1.45), g = c.createLinearGradient(0, top, 0, y + h);
+  for (let i = 0; i <= 16; i++) { const t = i / 16, e = Math.min(1, t / full); g.addColorStop(t, `rgba(0,0,0,${(.78 * e * e * (3 - 2 * e) + .08 * t).toFixed(3)})`); }
+  c.fillStyle = g; c.fillRect(x, top, w, y + h - top);
   c.fillStyle = "#fff"; tl.forEach((l, i) => c.fillText(l, x + pad, y + h - lift - Math.round(ms * 2.4) - (tl.length - 1 - i) * lh));
   c.font = `500 ${ms}px ${F.b}`; c.fillStyle = "rgba(255,255,255,.82)"; c.fillText(metaText(c, m, w - 2 * pad), x + pad, y + h - lift - Math.round(ms * .85));
 }
